@@ -1,0 +1,34 @@
+/* Source: src/styles/sections/state-focus.css */
+
+/* ========================================================================
+   Focus States
+   ======================================================================== */
+
+/* Navigation selection adornments follow the container focus state */
+.nn-navitem.nn-selected .nn-navitem-chevron {
+    color: var(--nn-selected-navitem-chevron-color);
+}
+
+.nn-navitem.nn-selected .nn-navitem-icon {
+    color: var(--nn-selected-navitem-icon-color);
+}
+
+.nn-navitem.nn-selected .nn-navitem-name {
+    color: var(--nn-selected-navitem-name-color);
+}
+
+/* A selected note shortcut follows the file selection while the list pane has focus (see state-selection.css) */
+.nn-split-container[data-focus-pane='files'] .nn-navitem.nn-selected[data-nav-item-type='note'] .nn-navitem-name {
+    color: var(--nn-selected-file-name-color);
+}
+
+/* Matches the icon of a selected file in the list, which keeps one color in both pane focus states */
+.nn-split-container[data-focus-pane='files'] .nn-navitem.nn-selected[data-nav-item-type='note'] .nn-navitem-icon {
+    color: var(--nn-theme-navitem-selected-icon-color);
+}
+
+.nn-navitem.nn-selected .nn-navitem-count {
+    color: var(--nn-selected-navitem-count-color);
+    background-color: var(--nn-selected-navitem-count-bg);
+    box-shadow: inset 0 0 0 var(--nn-theme-navitem-count-border-width) var(--nn-selected-navitem-count-border-color);
+}

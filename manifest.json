@@ -1,0 +1,10 @@
+{
+  "id": "navigator",
+  "name": "navigator",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "Obsidian 左侧导航只显示当前激活文件所属一级文件夹的完整目录树；内置中英双语并跟随界面语言。已移除日历、标签/属性导航、最近文件和推广弹窗。",
+  "author": "SN",
+  "authorUrl": "https://github.com/qwq2020",
+  "isDesktopOnly": false
+}
