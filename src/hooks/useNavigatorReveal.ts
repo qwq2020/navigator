@@ -633,6 +633,38 @@ export function useNavigatorReveal({ app, navigationPaneRef, focusNavigationPane
                 (targetProperty === null || targetProperty === undefined) &&
                 file.parent
             ) {
+                // "Expand only one branch" must also drive active-file reveals. Otherwise an
+                // already-expanded ancestor chain skips the expansion call entirely and the
+                // other branches stay open, unlike clicking a folder in the tree.
+                const collapseToActiveBranch = settings.collapseOtherBranchesOnExpand && revealSource === 'auto';
+                // Match clicking the containing folder in the tree: the folder itself and all its
+                // ancestors expand, every other branch folds.
+                const activeFolderChain: string[] = [];
+                if (collapseToActiveBranch) {
+                    let chainFolder: TFolder | null = file.parent;
+                    while (chainFolder) {
+                        activeFolderChain.unshift(chainFolder.path);
+                        if (chainFolder.path === '/') break;
+                        chainFolder = chainFolder.parent;
+                    }
+                }
+                const applyBranchExpansion = (folderPaths: string[]) => {
+                    if (collapseToActiveBranch) {
+                        // Replace the whole set, like buildBranchExpandAction does for a tree click.
+                        // The locked root has no persisted expansion bit and must be excluded.
+                        const expandable = activeFolderChain.filter(
+                            path => !isFolderExpansionLocked(path, settings.showRootFolder)
+                        );
+                        expansionDispatch({ type: 'SET_EXPANDED_FOLDERS', folders: new Set(expandable) });
+                        return;
+                    }
+                    expandFolderPaths(folderPaths);
+                };
+                const hasCollapsedAncestor = (folderPaths: string[]) =>
+                    folderPaths.some(
+                        path => !isFolderEffectivelyExpanded(path, expansionState.expandedFolders, settings.showRootFolder)
+                    );
+
                 if (useShortestPath) {
                     const { target, expandAncestors } = getRevealTargetFolder(file.parent);
                     resolvedFolder = target;
@@ -657,26 +689,20 @@ export function useNavigatorReveal({ app, navigationPaneRef, focusNavigationPane
                         preserveFolder = true;
                     }
 
-                    if (expandAncestors) {
-                        const foldersToExpand: string[] = [];
-                        let currentFolder: TFolder | null = file.parent;
+                    const foldersToExpand: string[] = [];
+                    let currentFolder: TFolder | null = file.parent;
 
-                        if (currentFolder && currentFolder.parent) {
+                    if (currentFolder && currentFolder.parent) {
+                        currentFolder = currentFolder.parent;
+                        while (currentFolder) {
+                            foldersToExpand.unshift(currentFolder.path);
+                            if (currentFolder.path === '/') break;
                             currentFolder = currentFolder.parent;
-                            while (currentFolder) {
-                                foldersToExpand.unshift(currentFolder.path);
-                                if (currentFolder.path === '/') break;
-                                currentFolder = currentFolder.parent;
-                            }
                         }
+                    }
 
-                        if (
-                            foldersToExpand.some(
-                                path => !isFolderEffectivelyExpanded(path, expansionState.expandedFolders, settings.showRootFolder)
-                            )
-                        ) {
-                            expandFolderPaths(foldersToExpand);
-                        }
+                    if (collapseToActiveBranch || (expandAncestors && hasCollapsedAncestor(foldersToExpand))) {
+                        applyBranchExpansion(foldersToExpand);
                     }
                 } else {
                     resolvedFolder = file.parent;
@@ -690,12 +716,8 @@ export function useNavigatorReveal({ app, navigationPaneRef, focusNavigationPane
                         currentFolder = currentFolder.parent;
                     }
 
-                    if (
-                        foldersToExpand.some(
-                            path => !isFolderEffectivelyExpanded(path, expansionState.expandedFolders, settings.showRootFolder)
-                        )
-                    ) {
-                        expandFolderPaths(foldersToExpand);
+                    if (collapseToActiveBranch || hasCollapsedAncestor(foldersToExpand)) {
+                        applyBranchExpansion(foldersToExpand);
                     }
                 }
             }
