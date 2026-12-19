@@ -29,20 +29,12 @@ import { isDualPaneSupported } from '../../utils/paneLayout';
 import { localStorage } from '../../utils/localStorage';
 import { runAsyncAction } from '../../utils/async';
 import { showNotice } from '../../utils/noticeUtils';
-import { createGroupDefinition, createRenderDefinition, createToggleDefinition } from '../nativeSettingControls';
+import { createGroupDefinition, createRenderDefinition } from '../nativeSettingControls';
 import { getNotSyncedSettingName } from '../syncModeToggle';
 
 /** Builds native 1.13 setting definitions for advanced settings. */
 export function createAdvancedSettingDefinitions(context: SettingsTabContext): SettingDefinitionItem[] {
     const generalItems: NonNullable<SettingDefinitionGroup['items']> = [
-        createToggleDefinition('checkForUpdatesOnStart', {
-            name: strings.settings.items.checkForNewVersionOnStart.name,
-            desc: strings.settings.items.checkForNewVersionOnStart.desc
-        }),
-        createToggleDefinition('showMarkdownPointBannerAtTop', {
-            name: strings.settings.items.markdownPointBanner.atTop.name,
-            desc: strings.settings.items.markdownPointBanner.atTop.desc
-        }),
         createRenderDefinition({
             name: getNotSyncedSettingName(strings.settings.items.startupDebugLogging.name),
             desc: strings.settings.items.startupDebugLogging.desc,

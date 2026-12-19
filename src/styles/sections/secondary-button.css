@@ -1,10 +1,10 @@
-/* Source: src/styles/sections/settings-sponsor-button.css */
+/* Source: src/styles/sections/secondary-button.css */
 
 /* ========================================================================
-   Sponsor Button Styles
+   Secondary Button Styles
    ======================================================================== */
 
-/* Support button hover - subtle opacity change */
-.nn-support-button:hover {
+/* Secondary button hover - subtle opacity change */
+.nn-secondary-button:hover {
     opacity: 0.8;
 }

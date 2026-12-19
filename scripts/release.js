@@ -734,7 +734,7 @@ function validateReleaseNotes(version) {
     } catch (e) {
         console.error(`❌ Could not generate release notes for version ${version}`);
         console.error(`   ${getCommandErrorMessage(e)}`);
-        console.error('   Check src/releaseNotes.ts and its referenced banner file before publishing');
+        console.error('   Check the release notes source and markdown release notes script before publishing');
         process.exit(1);
     }
 

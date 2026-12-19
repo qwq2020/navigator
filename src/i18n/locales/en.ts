@@ -42,8 +42,6 @@ export const STRINGS_EN = {
         featureImageAlt: 'Feature image', // Alt text for thumbnail/preview images (English: Feature image)
         unknownError: 'Unknown error', // Generic fallback when an error has no message (English: Unknown error)
         clipboardWriteError: 'Could not write to clipboard',
-        updateBannerTitle: 'Notebook Navigator update available',
-        updateBannerInstruction: 'Update in Settings -> Community plugins',
         previous: 'Previous', // Generic aria label for previous navigation (English: Previous)
         next: 'Next' // Generic aria label for next navigation (English: Next)
     },
@@ -62,14 +60,6 @@ export const STRINGS_EN = {
         manualSortHint: 'Drag to reorder. The order is saved as numeric index values in the property "{property}".',
         manualSortNonMarkdownHint: 'Non-markdown files are shown at the bottom and cannot be reordered.',
         unsortedSection: 'Unsorted',
-        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
-        presentation: {
-            slideCount: '{count} slides',
-            slideCountOne: '1 slide',
-            theme: 'Theme',
-            slides: 'Slides',
-            size: 'Size'
-        },
         propertyGroupNoValue: 'None', // Header for the trailing group holding files without the grouping property (English: None)
         manualSortDone: 'Done',
         manualSortMultipleWriteFailure: '{count} files failed; first: {path}: {message}'
@@ -879,12 +869,8 @@ export const STRINGS_EN = {
         welcome: {
             title: 'Welcome to {pluginName}',
             introText:
-                'Hello and a warm welcome to Notebook Navigator, a better file browser and calendar for Obsidian. Before you get started I really recommend that you watch at least the first three chapters in the video below, Mastering Notebook Navigator. It gives you an introduction to how the two panes work and how you can get up to speed quickly.',
-            continueText:
-                'Then if you have another ten minutes, keep watching the first-run setup and everyday loop chapters. This gives you everything to get started, and you can then go back and watch more details later. You will find a link to the video in the top of Notebook Navigator settings.',
+                'Hello and a warm welcome to Notebook Navigator, a better file browser and calendar for Obsidian. It gives you an introduction to how the two panes work and how you can get up to speed quickly.',
             thanksText: 'Have fun using Notebook Navigator!',
-            videoAlt: 'Mastering Notebook Navigator 3',
-            openVideoButton: 'Play video',
             closeButton: 'Maybe later'
         }
     },
@@ -1129,11 +1115,6 @@ export const STRINGS_EN = {
         metadataReport: {
             exportSuccess: 'Failed metadata report exported to: {filename}',
             exportFailed: 'Failed to export metadata report'
-        },
-        index: {
-            groups: {
-                about: 'About'
-            }
         },
         pageGroups: {
             configuration: 'Configuration',
@@ -2751,42 +2732,9 @@ export const STRINGS_EN = {
                 momentLinkText: 'Moment format',
                 help: 'Common formats:\nYYYY-MM-DD[T]HH:mm:ss → 2025-01-04T14:30:45\nYYYY-MM-DD[T]HH:mm:ssZ → 2025-08-07T16:53:39+02:00\nDD/MM/YYYY HH:mm:ss → 04/01/2025 14:30:45\nMM/DD/YYYY h:mm:ss a → 01/04/2025 2:30:45 PM'
             },
-            supportDevelopment: {
-                name: 'Support development',
-                desc: 'If you love using Notebook Navigator, please consider supporting its continued development.',
-                buttonText: '❤️ Sponsor',
-                coffeeButton: '☕️ Buy me a coffee'
-            },
-            markdownPointBanner: {
-                atTop: {
-                    name: 'Show MarkdownPoint banner at the top of settings',
-                    desc: 'Switch off to show the banner below settings.'
-                },
-                notes: '{app} for your notes.',
-                slides: '{app} for your slides.',
-                platforms: 'Free for Linux, Mac and Windows.'
-            },
-            checkForNewVersionOnStart: {
-                name: 'Check for new version on start',
-                desc: 'Checks for new plugin releases on startup and shows a notification when an update is available. Checks occur at most once per day.',
-                status: 'New version available: {version}'
-            },
             startupDebugLogging: {
                 name: 'Startup debug logging',
                 desc: 'Write startup diagnostics to a timestamped markdown file in the vault root, then stop after startup settles. The file may sync and can include file paths.'
-            },
-            whatsNew: {
-                name: "What's new in Notebook Navigator {version}",
-                desc: 'See recent updates and improvements',
-                buttonText: 'View recent updates'
-            },
-            showReleaseNotes: {
-                name: 'Show release notes after updating',
-                desc: "Disable to stop the What's new dialog from opening automatically after updates."
-            },
-            masteringVideo: {
-                name: 'Mastering Notebook Navigator (video)',
-                desc: 'This video covers everything you need to be productive in Notebook Navigator, including hot keys, search, tags and advanced customization.'
             },
             cacheStatistics: {
                 localCache: 'Local cache',
@@ -2811,11 +2759,4 @@ export const STRINGS_EN = {
             }
         }
     },
-    whatsNew: {
-        title: "What's new in Notebook Navigator",
-        openBannerImage: 'Open release banner image',
-        supportMessage: 'If you find Notebook Navigator helpful, please consider supporting its development.',
-        supportButton: 'Buy me a coffee',
-        thanksButton: 'Thanks!'
-    }
 };

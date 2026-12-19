@@ -28,8 +28,6 @@ Keep this list ordered: later files override earlier ones.
 /* Layout + shared UI */
 /* layout-base.css: root containers (`.notebook-navigator`, `.nn-split-container`), focus/selection CSS variables, UI scale wrapper. */
 @import './sections/layout-base.css';
-/* ui-update-notice.css: update banner (`.nn-update-banner`) with mobile breakpoints. */
-@import './sections/ui-update-notice.css';
 /* ui-notices.css: custom Obsidian notices (cache rebuild progress notice). */
 @import './sections/ui-notices.css';
 /* layout-panes.css: pane sizing and orientation (`.nn-navigation-pane`, `.nn-list-pane`), background modes, resize handle. */
@@ -62,8 +60,6 @@ Keep this list ordered: later files override earlier ones.
 @import './sections/list-compact-mode.css';
 /* list-file-thumbnails.css: file thumbnails (`.nn-file-thumbnail*`) and extension badge rendering for non-markdown files. */
 @import './sections/list-file-thumbnails.css';
-/* list-presentations.css: MarkdownPoint presentation rows, the slides.md cover (`.nn-presentation-cover*`) and presentation.mdpoint details (`.nn-presentation-details`). */
-@import './sections/list-presentations.css';
 /* list-group-headers.css: list group headers (`.nn-list-group-header*`) plus skeleton view layout during load. */
 @import './sections/list-group-headers.css';
 /* inline-rename.css: inline rename input sizing in navigation and list rows. */
@@ -100,8 +96,6 @@ Keep this list ordered: later files override earlier ones.
 @import './sections/modal-ux-icon-map.css';
 /* modal-welcome.css: welcome modal layout, video thumbnail sizing, and button row. */
 @import './sections/modal-welcome.css';
-/* modal-whats-new.css: “What’s new” modal layout, list formatting, and release notes typography. */
-@import './sections/modal-whats-new.css';
 /* modal-icon-picker.css: icon picker modal layout, search input, results grid, and category headers. */
 @import './sections/modal-icon-picker.css';
 /* modal-property-keys.css: property key visibility modal layout (navigation/list toggles). */
@@ -120,10 +114,8 @@ Keep this list ordered: later files override earlier ones.
 /* Settings */
 /* settings-page.css: settings tab layout, toolbar visibility controls, and settings helpers. */
 @import './sections/settings-page.css';
-/* settings-markdownpoint-banner.css: MarkdownPoint banner at the top of the settings start page (`.nn-markdownpoint-*`). */
-@import './sections/settings-markdownpoint-banner.css';
-/* settings-sponsor-button.css: hover styling for the settings support button. */
-@import './sections/settings-sponsor-button.css';
+/* secondary-button.css: hover styling for secondary action buttons. */
+@import './sections/secondary-button.css';
 /* settings-mobile.css: mobile-only settings overrides (wide inputs). */
 @import './sections/settings-mobile.css';
 /* settings-database-statistics.css: database statistics section layout, tables, and export controls. */

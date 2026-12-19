@@ -859,7 +859,7 @@ export function ManualSortListContent({
                             <span className="nn-manual-sort-hint">{strings.listPane.manualSortNonMarkdownHint}</span>
                         ) : null}
                     </div>
-                    <button type="button" className="nn-support-button nn-manual-sort-done" onClick={onDone} disabled={isDoneDisabled}>
+                    <button type="button" className="nn-secondary-button nn-manual-sort-done" onClick={onDone} disabled={isDoneDisabled}>
                         {strings.listPane.manualSortDone}
                     </button>
                 </div>

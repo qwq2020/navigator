@@ -31,7 +31,6 @@ a mobile flag, and the plugin-managed singletons:
 - `propertyTreeService` (`PropertyTreeService`)
 - `commandQueue` (`CommandQueueService`)
 - `omnisearchService` (`OmnisearchService`)
-- `releaseCheckService` (`ReleaseCheckService`)
 
 Convenience hooks wrap `ServicesContext` access:
 
@@ -83,7 +82,6 @@ graph TB
         TagOperations["TagOperations<br/>Tag workflows"]
         PropertyOperations["PropertyOperations<br/>Property key workflows"]
         Omnisearch["OmnisearchService<br/>Omnisearch bridge"]
-        ReleaseCheck["ReleaseCheckService<br/>Update notices"]
     end
 
     ServicesContext --> MetadataService
@@ -94,7 +92,6 @@ graph TB
     ServicesContext --> TagOperations
     ServicesContext --> PropertyOperations
     ServicesContext --> Omnisearch
-    ServicesContext --> ReleaseCheck
 ```
 
 ### Plugin-Managed Services
@@ -112,7 +109,6 @@ graph TB
         PropertyTreeService["PropertyTreeService<br/>Property tree snapshot"]
         CommandQueue["CommandQueueService<br/>Operation tracking"]
         Omnisearch["OmnisearchService<br/>Omnisearch bridge"]
-        ReleaseCheck["ReleaseCheckService<br/>Update notices"]
     end
 
     subgraph "Other plugin services"
@@ -136,7 +132,6 @@ graph TB
     Plugin --> PropertyTreeService
     Plugin --> CommandQueue
     Plugin --> Omnisearch
-    Plugin --> ReleaseCheck
 
     Plugin --> RecentNotes
     Plugin --> RecentData
@@ -910,24 +905,6 @@ getVersion(): number
 subscribe(listener: () => void): () => void
 ```
 
-### ReleaseCheckService
-
-**Location:** `src/services/ReleaseCheckService.ts`
-
-**Responsibilities:**
-
-- Polls GitHub releases and compares versions with the installed plugin.
-- Stores timestamps and latest announced releases in settings.
-- Provides pending notices consumed by the React UI.
-
-**Key Methods:**
-
-```typescript
-checkForUpdates(force?: boolean): Promise<ReleaseUpdateNotice | null>
-getPendingNotice(): ReleaseUpdateNotice | null
-clearPendingNotice(): void
-```
-
 ### DebugLoggingService
 
 **Location:** `src/services/diagnostics/DebugLoggingService.ts`
@@ -1101,7 +1078,6 @@ this.metadataService.setFolderStyleChangeListener(folderPath => {
 
   this.api[INTERNAL_NOTEBOOK_NAVIGATOR_API].metadata.emitFolderChangedForPath(folderPath);
 });
-this.releaseCheckService = new ReleaseCheckService(this);
 recordStartupDiagnostic('services.initialized');
 
 const iconService = getIconService();

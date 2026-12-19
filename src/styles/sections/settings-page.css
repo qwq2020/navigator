@@ -401,24 +401,6 @@ button.nn-toolbar-visibility-toggle.nn-mobile-toolbar-button.nn-mobile-toolbar-b
     justify-content: space-between;
 }
 
-/* YouTube-style play button used in settings */
-button.nn-youtube-button {
-    background-color: #ff0000;
-    border: none;
-    color: #ffffff;
-    min-width: 54px;
-}
-
-button.nn-youtube-button:hover {
-    background-color: #cc0000;
-}
-
-button.nn-youtube-button svg {
-    color: #ffffff;
-    fill: #ffffff;
-    stroke: none;
-}
-
 .is-mobile button.nn-toolbar-visibility-toggle.nn-mobile-toolbar-button {
     width: 44px;
     height: 44px;

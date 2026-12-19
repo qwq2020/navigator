@@ -61,12 +61,11 @@ graph TB
 
 - Database name: `notebooknavigator/cache/{appId}`
 - Namespace key: `appId` from Obsidian (vault-scoped) passed through `initializeDatabase(...)`.
-- Keys: file paths (`TFile.path`) used as the IndexedDB keys across stores (the main record does not store the path); the presentations store keys by folder path.
+- Keys: file paths (`TFile.path`) used as the IndexedDB keys across stores (the main record does not store the path).
 - Object stores:
   - `keyvaluepairs`: main file records (`FileData`)
   - `filePreviews`: preview text strings (`string`)
   - `featureImageBlobs`: feature image blobs (`{ featureImageKey: string; blob: Blob }`)
-  - `presentations`: MarkdownPoint presentation readings by folder path (`{ stamp, reading }`), written by `PresentationService`
 - Indexes (main store): `mtime` and `tags` (`tags` is `multiEntry: true`)
 
 **Data stored (main record)**:
@@ -173,7 +172,6 @@ and cache version/migration markers.
 - Frontmatter metadata cache signature: `STORAGE_KEYS.frontmatterMetadataCacheSignatureKey` (signature of the frontmatter metadata settings that produced the cached `metadata` fields; see `src/utils/frontmatterMetadataCache.ts`).
 - Tag source cache marker: `STORAGE_KEYS.tagSourceCacheKey` (the Tag source value the cached `tags` fields were read with; absent means `all`; see `src/utils/tagSourceCache.ts`). Resetting all settings keeps it, like the cache version markers, because it describes the IndexedDB contents.
 - Cache rebuild notice marker: `STORAGE_KEYS.cacheRebuildNoticeKey`.
-- Device-local What's new floor: `STORAGE_KEYS.lastShownVersionKey`.
 - Device-local diagnostics and one-off action preferences.
 - Local storage schema marker: `STORAGE_KEYS.localStorageVersionKey` (`LOCALSTORAGE_VERSION` in `src/utils/localStorage.ts`).
 
@@ -217,11 +215,9 @@ export const STORAGE_KEYS: LocalStorageKeys = {
   tagSourceCacheKey: 'notebook-navigator-tag-source-cache',
   cacheRebuildNoticeKey: 'notebook-navigator-cache-rebuild-notice',
   debugLoggingEnabledKey: 'notebook-navigator-debug-logging-enabled',
-  lastShownVersionKey: 'notebook-navigator-last-shown-version',
   pdfProcessingDiagnosticKey: 'notebook-navigator-pdf-processing-diagnostic',
   localStorageVersionKey: 'notebook-navigator-localstorage-version',
   vaultProfileKey: 'notebook-navigator-vault-profile',
-  releaseCheckTimestampKey: 'notebook-navigator-release-check-timestamp',
   searchProviderKey: 'notebook-navigator-search-provider',
   homepageKey: 'notebook-navigator-homepage',
   folderSortOrderKey: 'notebook-navigator-folder-sort-order',
@@ -351,7 +347,6 @@ export interface NotebookNavigatorSettings {
 
   navigationSeparators: Record<string, boolean>;
   userColors: string[];
-  lastShownVersion: string;
   rootTagOrder: string[];
   rootPropertyOrder: string[];
 }

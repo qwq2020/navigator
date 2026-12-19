@@ -197,11 +197,6 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
     externalIconProviders: sanitizeRecord<boolean>(undefined),
 
     // About
-    showReleaseNotes: true,
-
-    // Advanced tab
-    checkForUpdatesOnStart: true,
-    showMarkdownPointBannerAtTop: true,
 
     // Navigation pane tab - Appearance
     pinNavigationBanner: true,
@@ -445,7 +440,6 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
     virtualFolderBackgroundColors: sanitizeRecord<string>(undefined),
     navigationSeparators: sanitizeRecord<boolean>(undefined),
     userColors: [...DEFAULT_CUSTOM_COLORS],
-    lastShownVersion: '',
     rootTagOrder: [],
     rootPropertyOrder: []
 };

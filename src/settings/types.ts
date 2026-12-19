@@ -812,11 +812,6 @@ export interface NotebookNavigatorSettings {
     externalIconProviders: Record<string, boolean>;
 
     // About
-    showReleaseNotes: boolean;
-
-    // Advanced tab
-    checkForUpdatesOnStart: boolean;
-    showMarkdownPointBannerAtTop: boolean;
 
     // Navigation pane tab - Appearance
     pinNavigationBanner: boolean;
@@ -1092,7 +1087,6 @@ export interface NotebookNavigatorSettings {
     virtualFolderBackgroundColors: Record<string, string>;
     navigationSeparators: Record<string, boolean>;
     userColors: string[];
-    lastShownVersion: string;
     rootTagOrder: string[];
     rootPropertyOrder: string[];
 }

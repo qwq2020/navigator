@@ -99,7 +99,7 @@ Ten providers wrap the primary navigator React tree:
   shortcuts, calendar visibility)
 - `RecentDataContext` – recent notes list and recent icon history sourced from local storage
 - `ServicesContext` – Obsidian app handles plus file system operations, command queue, metadata service, tag operations,
-  property operations, tag tree service, property tree service, Omnisearch integration, and release check service
+  property operations, tag tree service, property tree service, and Omnisearch integration
 - `ShortcutsContext` – pinned shortcut hydration, add/remove/reorder operations, and lookup maps
 - `StorageContext` – IndexedDB mirror, tag/property trees, synchronous metadata accessors, cache rebuild entry points
 - `ExpansionContext` – expanded folders, tags, properties, and virtual folders, plus collapsed list pane groups
@@ -139,7 +139,6 @@ graph TD
 
     NC -->|isStorageReady=false| SK["SkeletonView"];
     NC -->|isStorageReady=true| NNC["NotebookNavigatorComponent"];
-    NNC --> UNB["UpdateNoticeBanner"];
     NNC --> NPR["NavigationPane"];
     NNC --> LPR["ListPane"];
     NNC --> SPC["Single-pane Calendar (optional)"];
@@ -252,20 +251,12 @@ graph TD
 - Manages pane sizing and drag handles via `useResizablePane`, propagating resize props to `ListPane`.
 - Shares a root container ref with both panes for keyboard handling and focus tracking.
 - Runs `useDragAndDrop`, `useDragNavigationPaneActivation`, `useMobileSwipeNavigation`, `useNavigatorReveal`,
-  `useNavigatorEventHandlers`, `useNavigationActions`, `useNavigatorScale`, and `useUpdateNotice` to provide navigation
-  commands, drag activation, swipe gestures, and update notices.
+  `useNavigatorEventHandlers`, `useNavigationActions`, and `useNavigatorScale` to provide navigation
+  commands, drag activation, and swipe gestures.
 - Bridges list search filters into `NavigationPane` for tag and property highlighting via `searchNavFilters`.
 - Applies CSS custom properties for navigation item height, indentation, and font sizes once per settings change.
-- Renders `UpdateNoticeBanner`, `NavigationPane`, `ListPane`, and the optional inline single-pane `Calendar` in the
+- Renders `NavigationPane`, `ListPane`, and the optional inline single-pane `Calendar` in the
   correct pane arrangement.
-
-### UpdateNoticeBanner
-
-**Location**: `src/components/UpdateNoticeBanner.tsx`
-
-- Displays a temporary banner when `ReleaseCheckService` reports an available update.
-- Uses `useAutoDismissFade` to manage banner visibility and fade-out timing.
-- Opens Obsidian’s plugin manager via `obsidian://show-plugin?id=notebook-navigator` when clicked.
 
 ### NavigationPaneHeader
 

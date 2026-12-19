@@ -180,7 +180,7 @@ function ResetAction({ label, onReset }: ResetActionProps) {
     };
     return (
         <div className="nn-root-reorder-actions">
-            <button type="button" className="nn-root-reorder-reset nn-support-button" onClick={handleClick}>
+            <button type="button" className="nn-root-reorder-reset nn-secondary-button" onClick={handleClick}>
                 <span className="nn-root-reorder-reset-icon" aria-hidden="true">
                     Aa
                 </span>

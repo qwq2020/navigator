@@ -21,8 +21,6 @@ import type { SettingDefinitionItem, SettingDefinitionPage, SettingDefinitionRen
 import type NotebookNavigatorPlugin from './main';
 import { TIMEOUTS } from './types/obsidian-extended';
 import type { DebouncedTextAreaSettingOptions, SettingsTabContext, SettingDescription } from './settings/tabs/SettingsTabContext';
-import { createStartResourcesSettingDefinitions } from './settings/tabs/StartResourcesSection';
-import { createMarkdownPointBannerDefinitions } from './settings/markdownPointBanner';
 import { createVaultSetupSettingDefinitions } from './settings/tabs/VaultSetupSection';
 import { runAsyncAction } from './utils/async';
 import { NOTEBOOK_NAVIGATOR_ICON_ID } from './constants/notebookNavigatorIcon';
@@ -239,19 +237,14 @@ export class NotebookNavigatorSettingTab extends PluginSettingTab {
     getSettingDefinitions(): SettingDefinitionItem[] {
         const context = this.createTabContext();
 
-        // Native settings index: the MarkdownPoint banner at the top, vault controls, page links, the banner further
-        // down when the Advanced setting moves it there, then informational resources.
-        const isBannerAtTop = () => this.plugin.settings.showMarkdownPointBannerAtTop;
+        // Native settings index: vault controls, page links, then informational resources.
         const items: SettingDefinitionItem[] = [
-            ...createMarkdownPointBannerDefinitions('top', isBannerAtTop),
             ...createVaultSetupSettingDefinitions(context),
             ...SETTINGS_PAGE_GROUP_DEFINITIONS.map(group => ({
                 type: 'group' as const,
                 heading: group.getHeading(),
                 items: group.items.map(tabId => this.createNativeSettingsPageDefinition(tabId))
             })),
-            ...createMarkdownPointBannerDefinitions('below', isBannerAtTop),
-            ...createStartResourcesSettingDefinitions(context)
         ];
 
         return this.createNativeDefinitionItems(
@@ -299,26 +292,11 @@ export class NotebookNavigatorSettingTab extends PluginSettingTab {
             return;
         }
 
-        this.handleNativeSettingControlPreSaveSideEffects(key);
-
         if (NATIVE_SETTING_DOM_STATE_REFRESH_KEYS.has(key)) {
             this.refreshNativeSettingsDomState();
         }
 
         await this.plugin.saveSettingsAndUpdate();
-        await this.handleNativeSettingControlPostSaveSideEffects(key);
-    }
-
-    private handleNativeSettingControlPreSaveSideEffects(key: NativeSettingControlKey): void {
-        if (key === 'checkForUpdatesOnStart' && !this.plugin.settings.checkForUpdatesOnStart) {
-            this.plugin.dismissPendingUpdateNotice();
-        }
-    }
-
-    private async handleNativeSettingControlPostSaveSideEffects(key: NativeSettingControlKey): Promise<void> {
-        if (key === 'checkForUpdatesOnStart' && this.plugin.settings.checkForUpdatesOnStart) {
-            await this.plugin.runReleaseUpdateCheck(true);
-        }
     }
 
     private createNativeSettingsPageDefinition(tabId: SettingsPaneId): SettingDefinitionPage {

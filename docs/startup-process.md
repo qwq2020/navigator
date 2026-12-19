@@ -158,7 +158,7 @@ show progress.
    - `FolderNoteSidebarService` manages the right-sidebar companion leaf for folder notes.
    - `MetadataService`, `TagOperations`, `PropertyOperations`, `TagTreeService`, `PropertyTreeService`, and `CommandQueueService`.
    - `FileSystemOperations` wired with tag tree, property tree, and visibility preferences.
-   - `OmnisearchService`, `NotebookNavigatorAPI`, and `ReleaseCheckService`.
+   - `OmnisearchService` and `NotebookNavigatorAPI`.
    - When an external icon pack is enabled, `ExternalIconProviderController` initializes icon providers and syncs
      settings.
 11. Register view, commands, settings tab, and workspace integrations.
@@ -172,11 +172,9 @@ show progress.
    - `HomepageController.handleWorkspaceReady()` activates the view on first launch and opens the configured homepage target when it resolves.
    - `FolderNoteSidebarService.handleWorkspaceReady()` synchronizes the folder-note companion leaf when right-sidebar
      folder notes are active.
-   - `PresentationService.start()` registers vault listeners, restores valid cached presentation readings, and queues
-     folders that need a fresh read.
    - On first launch, the Welcome modal is opened after the workspace is ready.
    - Consumes the pending PDF-processing diagnostic and opens an Info modal if the previous session ended mid-thumbnail.
-   - Triggers Style Settings parsing, version notice checks, and optional release polling.
+   - Triggers Style Settings parsing.
    - `applyCalendarPlacementView({ force: true, reveal: false })` syncs the calendar right-sidebar leaf with the
      effective calendar placement and detaches restored right-sidebar calendar leaves when placement is not
      `right-sidebar` or the calendar feature is disabled.
@@ -261,7 +259,6 @@ companion leaf.
      - `keyvaluepairs`: file records (`FileData`) excluding preview text and blob payloads
      - `filePreviews`: preview text strings keyed by path (loaded on demand / warmup)
      - `featureImageBlobs`: thumbnail blobs keyed by path (cached in an in-memory LRU)
-     - `presentations`: MarkdownPoint presentation readings keyed by folder path, read once by `PresentationService` at start
 4. StorageContext creates a `ContentProviderRegistry` once and registers:
    - `MarkdownPipelineContentProvider` (`markdownPipeline`)
    - `FeatureImageContentProvider` (`fileThumbnails`)
