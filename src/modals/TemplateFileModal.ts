@@ -19,7 +19,7 @@
 import { App, TFile } from 'obsidian';
 import { strings } from '../i18n';
 import { naturalCompare } from '../utils/sortUtils';
-import { normalizeCalendarCustomRootFolder } from '../utils/calendarCustomNotePatterns';
+import { normalizeTemplateFolderPath } from '../utils/pathUtils';
 import type { MaybePromise } from '../utils/async';
 import { BaseSuggestModal } from './BaseSuggestModal';
 
@@ -34,7 +34,7 @@ export class TemplateFileModal extends BaseSuggestModal<TFile> {
             dismiss: strings.modals.templateFile.instructions.dismiss
         });
 
-        this.templateFolder = normalizeCalendarCustomRootFolder(templateFolder);
+        this.templateFolder = normalizeTemplateFolderPath(templateFolder);
     }
 
     /** Returns markdown files from the template folder, sorted by path. */

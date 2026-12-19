@@ -22,20 +22,6 @@ import { isSupportedHomepageFile } from '../../utils/homepageUtils';
 import type { RevealFileOptions } from '../../hooks/useNavigatorReveal';
 import WorkspaceCoordinator from './WorkspaceCoordinator';
 import { getSupportedLeaves } from '../../types';
-import {
-    buildCustomCalendarFilePathForPattern,
-    buildCustomCalendarMomentPattern,
-    createCalendarMarkdownFile,
-    getCalendarNoteConfig,
-    getCalendarTemplatePath,
-    resolveCalendarCustomNotePathDate,
-    type CalendarNoteKind
-} from '../../utils/calendarNotes';
-import { createDailyNote, getDailyNoteFile, getDailyNoteSettings } from '../../utils/dailyNotes';
-import { getCurrentLanguage } from '../../i18n';
-import { getMomentApi, resolveCalendarLocales, resolveCalendarPeriodicNotesLocale, resolveDailyNoteLocale } from '../../utils/moment';
-import { getActiveVaultProfile } from '../../utils/vaultProfiles';
-import type { HomepageSource } from '../../settings/types';
 import { applyPendingTemplateCursor } from '../../utils/templateCursor';
 
 // Indicates what triggered the homepage opening
@@ -86,16 +72,6 @@ export default class HomepageController {
                 return null;
             case 'file':
                 return resolvePath(homepage.file);
-            case 'daily-note':
-                return this.resolvePeriodicHomepageFile('day');
-            case 'weekly-note':
-                return this.resolvePeriodicHomepageFile('week');
-            case 'monthly-note':
-                return this.resolvePeriodicHomepageFile('month');
-            case 'quarterly-note':
-                return this.resolvePeriodicHomepageFile('quarter');
-            case 'yearly-note':
-                return this.resolvePeriodicHomepageFile('year');
         }
     }
 
@@ -103,13 +79,7 @@ export default class HomepageController {
      * Checks whether the configured homepage can be opened.
      */
     canOpenHomepage(): boolean {
-        if (this.resolveHomepageFile()) {
-            return true;
-        }
-
-        const { homepage } = this.plugin.settings;
-        const periodicKind = this.getPeriodicHomepageKind(homepage.source);
-        return Boolean(homepage.createMissingPeriodicNote && periodicKind && this.canCreatePeriodicHomepageFile(periodicKind));
+        return Boolean(this.resolveHomepageFile());
     }
 
     /**
@@ -147,7 +117,7 @@ export default class HomepageController {
             return false;
         }
 
-        const homepageFile = await this.resolveHomepageFileForOpen();
+        const homepageFile = this.resolveHomepageFile();
         if (!homepageFile) {
             return false;
         }
@@ -248,149 +218,4 @@ export default class HomepageController {
         return typeof fileValue === 'string' ? fileValue : null;
     }
 
-    private async resolveHomepageFileForOpen(): Promise<TFile | null> {
-        const existingHomepageFile = this.resolveHomepageFile();
-        if (existingHomepageFile || !this.plugin.settings.homepage.createMissingPeriodicNote) {
-            return existingHomepageFile;
-        }
-
-        const periodicKind = this.getPeriodicHomepageKind(this.plugin.settings.homepage.source);
-        if (!periodicKind) {
-            return null;
-        }
-
-        return this.createPeriodicHomepageFile(periodicKind);
-    }
-
-    private getPeriodicHomepageKind(source: HomepageSource): CalendarNoteKind | null {
-        switch (source) {
-            case 'daily-note':
-                return 'day';
-            case 'weekly-note':
-                return 'week';
-            case 'monthly-note':
-                return 'month';
-            case 'quarterly-note':
-                return 'quarter';
-            case 'yearly-note':
-                return 'year';
-            case 'none':
-            case 'file':
-                return null;
-        }
-    }
-
-    private canCreatePeriodicHomepageFile(kind: CalendarNoteKind): boolean {
-        const momentApi = getMomentApi();
-        if (!momentApi) {
-            return false;
-        }
-
-        if (kind === 'day' && this.plugin.settings.calendarIntegrationMode === 'daily-notes') {
-            return Boolean(getDailyNoteSettings(this.plugin.app));
-        }
-
-        const config = getCalendarNoteConfig(kind, this.plugin.settings);
-        const momentPattern = buildCustomCalendarMomentPattern(config.calendarCustomFilePattern, config.fallbackPattern);
-        return config.isPatternValid(momentPattern, momentApi);
-    }
-
-    private resolvePeriodicHomepageFile(kind: CalendarNoteKind): TFile | null {
-        const momentApi = getMomentApi();
-        if (!momentApi) {
-            return null;
-        }
-
-        const currentLanguage = getCurrentLanguage();
-        const { calendarRulesLocale } = resolveCalendarLocales(this.plugin.settings.calendarLocale, momentApi, currentLanguage);
-        const periodicNotesLocale = resolveCalendarPeriodicNotesLocale(
-            this.plugin.settings.calendarPeriodicNotesLocaleSource,
-            calendarRulesLocale,
-            momentApi
-        );
-        const date = momentApi().startOf('day');
-
-        if (kind === 'day' && this.plugin.settings.calendarIntegrationMode === 'daily-notes') {
-            const dailyNoteSettings = getDailyNoteSettings(this.plugin.app);
-            if (!dailyNoteSettings) {
-                return null;
-            }
-
-            return getDailyNoteFile(this.plugin.app, date.clone().locale(resolveDailyNoteLocale(momentApi)), dailyNoteSettings);
-        }
-
-        const config = getCalendarNoteConfig(kind, this.plugin.settings);
-        const momentPattern = buildCustomCalendarMomentPattern(config.calendarCustomFilePattern, config.fallbackPattern);
-
-        if (!config.isPatternValid(momentPattern, momentApi)) {
-            return null;
-        }
-
-        const dateForPath = resolveCalendarCustomNotePathDate(kind, date, momentPattern, periodicNotesLocale, periodicNotesLocale);
-        const expected = buildCustomCalendarFilePathForPattern(
-            dateForPath,
-            { calendarCustomRootFolder: getActiveVaultProfile(this.plugin.settings).periodicNotesFolder },
-            config.calendarCustomFilePattern,
-            config.fallbackPattern
-        );
-        const file = this.plugin.app.vault.getAbstractFileByPath(expected.filePath);
-        return file instanceof TFile ? file : null;
-    }
-
-    private async createPeriodicHomepageFile(kind: CalendarNoteKind): Promise<TFile | null> {
-        const momentApi = getMomentApi();
-        if (!momentApi) {
-            return null;
-        }
-
-        const currentLanguage = getCurrentLanguage();
-        const { calendarRulesLocale } = resolveCalendarLocales(this.plugin.settings.calendarLocale, momentApi, currentLanguage);
-        const periodicNotesLocale = resolveCalendarPeriodicNotesLocale(
-            this.plugin.settings.calendarPeriodicNotesLocaleSource,
-            calendarRulesLocale,
-            momentApi
-        );
-        const date = momentApi().startOf('day');
-
-        if (kind === 'day' && this.plugin.settings.calendarIntegrationMode === 'daily-notes') {
-            const dailyNoteSettings = getDailyNoteSettings(this.plugin.app);
-            if (!dailyNoteSettings) {
-                return null;
-            }
-
-            return createDailyNote(
-                this.plugin.app,
-                date.clone().locale(resolveDailyNoteLocale(momentApi)),
-                dailyNoteSettings,
-                this.plugin.settings
-            );
-        }
-
-        const config = getCalendarNoteConfig(kind, this.plugin.settings);
-        const momentPattern = buildCustomCalendarMomentPattern(config.calendarCustomFilePattern, config.fallbackPattern);
-
-        if (!config.isPatternValid(momentPattern, momentApi)) {
-            return null;
-        }
-
-        const dateForPath = resolveCalendarCustomNotePathDate(kind, date, momentPattern, periodicNotesLocale, periodicNotesLocale);
-        const expected = buildCustomCalendarFilePathForPattern(
-            dateForPath,
-            { calendarCustomRootFolder: getActiveVaultProfile(this.plugin.settings).periodicNotesFolder },
-            config.calendarCustomFilePattern,
-            config.fallbackPattern
-        );
-        const existing = this.plugin.app.vault.getAbstractFileByPath(expected.filePath);
-        if (existing instanceof TFile) {
-            return existing;
-        }
-
-        try {
-            const templatePath = getCalendarTemplatePath(kind, this.plugin.settings);
-            return await createCalendarMarkdownFile(this.plugin.app, kind, expected, templatePath, this.plugin.settings);
-        } catch (error) {
-            console.error('Failed to create homepage note', error);
-            return null;
-        }
-    }
 }

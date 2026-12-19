@@ -144,3 +144,18 @@ export function normalizeOptionalVaultFolderPath(value: string | null | undefine
 export function formatFolderPathForDisplay(folderPath: string): string {
     return folderPath === '/' || folderPath === '' ? '/' : `/${folderPath}`;
 }
+
+/** Normalizes a saved folder-path setting, treating the vault root and an empty value as an empty string. */
+export function normalizeTemplateFolderPath(value: string): string {
+    const trimmed = value.trim();
+    if (!trimmed || trimmed === '/') {
+        return '';
+    }
+
+    const normalized = normalizePath(trimmed);
+    if (!normalized || normalized === '/' || normalized === '.') {
+        return '';
+    }
+
+    return normalized.replace(/^\/+/u, '').replace(/\/+$/u, '');
+}

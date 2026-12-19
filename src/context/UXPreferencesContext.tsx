@@ -39,9 +39,6 @@ interface UXPreferenceActions {
     setShowHiddenItems: (value: boolean) => void;
     toggleShowHiddenItems: () => void;
     setPinShortcuts: (value: boolean) => void;
-    // Per-device toggle for the navigation calendar overlay.
-    setShowCalendar: (value: boolean) => void;
-    toggleShowCalendar: () => void;
     setFocusedFolderMode: (value: boolean) => void;
     toggleFocusedFolderMode: () => void;
 }
@@ -109,12 +106,6 @@ export function UXPreferencesProvider({ children, plugin }: UXPreferencesProvide
             },
             setPinShortcuts: (value: boolean) => {
                 plugin.setPinShortcuts(value);
-            },
-            setShowCalendar: (value: boolean) => {
-                plugin.setShowCalendar(value);
-            },
-            toggleShowCalendar: () => {
-                plugin.toggleShowCalendar();
             },
             setFocusedFolderMode: (value: boolean) => {
                 plugin.setFocusedFolderMode(value);

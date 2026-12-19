@@ -247,11 +247,6 @@ export function useListPaneData({
         // Title sorting orders notes by their formatted names, which these settings change.
         settings.frontmatterNameFormat,
         settings.dateFormat,
-        settings.calendarIntegrationMode,
-        settings.calendarCustomFilePattern,
-        settings.calendarLocale,
-        settings.calendarPeriodicNotesLocaleSource,
-        activeProfile.profile.periodicNotesFolder,
         settings.frontmatterCreatedField,
         settings.frontmatterModifiedField,
         settings.frontmatterDateFormat,

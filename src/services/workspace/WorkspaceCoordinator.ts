@@ -18,7 +18,7 @@
 
 import { TFile, WorkspaceLeaf } from 'obsidian';
 import type NotebookNavigatorPlugin from '../../main';
-import { NOTEBOOK_NAVIGATOR_CALENDAR_VIEW, NOTEBOOK_NAVIGATOR_VIEW } from '../../types';
+import { NOTEBOOK_NAVIGATOR_VIEW } from '../../types';
 import { isNotebookNavigatorView } from '../../view/viewGuards';
 import type { RevealFileOptions } from '../../hooks/useNavigatorReveal';
 
@@ -31,60 +31,6 @@ export default class WorkspaceCoordinator {
 
     constructor(plugin: NotebookNavigatorPlugin) {
         this.plugin = plugin;
-    }
-
-    public detachCalendarViewLeaves(): void {
-        const leaves = this.plugin.app.workspace.getLeavesOfType(NOTEBOOK_NAVIGATOR_CALENDAR_VIEW);
-        for (const leaf of leaves) {
-            leaf.detach();
-        }
-    }
-
-    async ensureCalendarViewInRightSidebar(options?: {
-        reveal?: boolean;
-        activate?: boolean;
-        shouldContinue?: () => boolean;
-    }): Promise<WorkspaceLeaf | null> {
-        const reveal = options?.reveal ?? false;
-        const activate = options?.activate ?? reveal;
-        const shouldContinue = options?.shouldContinue ?? (() => true);
-        const { workspace } = this.plugin.app;
-
-        if (!shouldContinue()) {
-            return null;
-        }
-
-        const existingLeaf = workspace.getLeavesOfType(NOTEBOOK_NAVIGATOR_CALENDAR_VIEW)[0] ?? null;
-        if (existingLeaf) {
-            if (reveal) {
-                await workspace.revealLeaf(existingLeaf);
-            } else if (activate) {
-                workspace.setActiveLeaf(existingLeaf, { focus: true });
-            }
-
-            return shouldContinue() ? existingLeaf : null;
-        }
-
-        // Split instead of reusing the current right sidebar leaf so file views stay intact.
-        const leaf = workspace.getRightLeaf(true) ?? workspace.getRightLeaf(false);
-        if (!leaf) {
-            return null;
-        }
-
-        await leaf.setViewState({
-            type: NOTEBOOK_NAVIGATOR_CALENDAR_VIEW,
-            active: activate
-        });
-        if (!shouldContinue()) {
-            leaf.detach();
-            return null;
-        }
-
-        if (reveal) {
-            await workspace.revealLeaf(leaf);
-        }
-
-        return leaf;
     }
 
     /**

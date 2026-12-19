@@ -16,7 +16,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import type { NotebookNavigatorCalendarView } from './NotebookNavigatorCalendarView';
 import type { NotebookNavigatorView } from './NotebookNavigatorView';
 
 function hasFunctionProperty<TName extends string>(
@@ -33,8 +32,4 @@ export function isNotebookNavigatorView(value: unknown): value is NotebookNaviga
         hasFunctionProperty(value, 'navigateToFolder') &&
         hasFunctionProperty(value, 'stopContentProcessing')
     );
-}
-
-export function isNotebookNavigatorCalendarView(value: unknown): value is NotebookNavigatorCalendarView {
-    return hasFunctionProperty(value, 'stopContentProcessing');
 }

@@ -231,9 +231,6 @@ export const STORAGE_KEYS: LocalStorageKeys = {
   navIndentKey: 'notebook-navigator-nav-indent',
   navItemHeightKey: 'notebook-navigator-nav-item-height',
   navItemHeightScaleTextKey: 'notebook-navigator-nav-item-height-scale-text',
-  calendarPlacementKey: 'notebook-navigator-calendar-placement',
-  calendarLeftPlacementKey: 'notebook-navigator-calendar-left-placement',
-  calendarWeeksToShowKey: 'notebook-navigator-calendar-weeks-to-show',
   compactItemHeightKey: 'notebook-navigator-compact-item-height',
   compactItemHeightScaleTextKey: 'notebook-navigator-compact-item-height-scale-text',
   featureImageSizeKey: 'notebook-navigator-feature-image-size',
@@ -301,8 +298,8 @@ See `SYNC_MODE_SETTING_IDS` in `src/settings/types.ts` for the full list (curren
 `folderSortOrder`, `tagSortOrder`, `propertySortOrder`, `includeDescendantNotes`, `useFloatingToolbars`, `dualPane`,
 `dualPaneOrientation`, `narrowSidebarLayout`, `narrowSidebarTriggerMode`, `narrowSidebarCustomWidth`,
 `paneTransitionDuration`, `toolbarVisibility`, `pinNavigationBanner`, `navIndent`, `navItemHeight`,
-`navItemHeightScaleText`, `calendarPlacement`, `calendarLeftPlacement`, `calendarWeeksToShow`, `compactItemHeight`,
-`compactItemHeightScaleText`, `featureImageSize`, `featureImagePixelSize`, `uiScale`).
+`navItemHeightScaleText`, `compactItemHeight`, `compactItemHeightScaleText`, `featureImageSize`, `featureImagePixelSize`,
+`uiScale`).
 
 **Implementation**: `src/settings.ts`, `src/settings/types.ts`, `src/services/settings/syncModeRegistry.ts`
 

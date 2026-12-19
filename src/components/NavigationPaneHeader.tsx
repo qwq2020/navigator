@@ -20,7 +20,7 @@ import React from 'react';
 import { useSelectionState } from '../context/SelectionContext';
 import { useServices } from '../context/ServicesContext';
 import { useSettingsState } from '../context/SettingsContext';
-import { useUXPreferenceActions, useUXPreferences } from '../context/UXPreferencesContext';
+import { useUXPreferences } from '../context/UXPreferencesContext';
 import { useUIState } from '../context/UIStateContext';
 import { useVaultProfileMenu } from '../hooks/useVaultProfileMenu';
 import { strings } from '../i18n';
@@ -48,9 +48,7 @@ export const NavigationPaneHeader = React.memo(function NavigationPaneHeader({
     const { plugin } = useServices();
     const settings = useSettingsState();
     const uxPreferences = useUXPreferences();
-    const { toggleShowCalendar } = useUXPreferenceActions();
     const showHiddenItems = uxPreferences.showHiddenItems;
-    const isCalendarVisible = uxPreferences.showCalendar;
     const uiState = useUIState();
     const selectionState = useSelectionState();
     const { hasProfiles, hasMultipleProfiles, activeProfileName, handleTriggerClick, handleTriggerKeyDown } = useVaultProfileMenu({
@@ -72,7 +70,6 @@ export const NavigationPaneHeader = React.memo(function NavigationPaneHeader({
     const dualPaneAutoFallbackActive = dualPanePreference && uiState.singlePane;
     const showToggleDualPaneButton = navigationVisibility.toggleDualPane && !dualPaneAutoFallbackActive;
     const showExpandCollapseButton = navigationVisibility.expandCollapse;
-    const showCalendarButton = navigationVisibility.calendar && settings.calendarEnabled && settings.calendarPlacement !== 'right-sidebar';
     const showHiddenItemsButton = navigationVisibility.hiddenItems;
     const showRootReorderButton = navigationVisibility.rootReorder;
     const showNewFolderButton = navigationVisibility.newFolder;
@@ -133,7 +130,6 @@ export const NavigationPaneHeader = React.memo(function NavigationPaneHeader({
         showToggleDualPaneButton ||
         showExpandCollapseButton ||
         showHiddenItemsButton ||
-        showCalendarButton ||
         showRootReorderButton ||
         showNewFolderButton;
 
@@ -205,17 +201,6 @@ export const NavigationPaneHeader = React.memo(function NavigationPaneHeader({
                             tabIndex={-1}
                         >
                             <ServiceIcon iconId={resolveUXIcon(settings.interfaceIcons, 'nav-hidden-items')} />
-                        </button>
-                    ) : null}
-                    {showCalendarButton ? (
-                        <button
-                            className={`nn-icon-button ${isCalendarVisible ? 'nn-icon-button-active' : ''}`}
-                            aria-label={isCalendarVisible ? strings.paneHeader.hideCalendar : strings.paneHeader.showCalendar}
-                            onClick={toggleShowCalendar}
-                            tabIndex={-1}
-                            type="button"
-                        >
-                            <ServiceIcon iconId={resolveUXIcon(settings.interfaceIcons, 'nav-calendar')} />
                         </button>
                     ) : null}
                     {showRootReorderButton ? (

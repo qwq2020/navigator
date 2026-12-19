@@ -22,7 +22,6 @@ import { LazyNotebookNavigatorSettingTab } from './settings/LazyNotebookNavigato
 import type { NarrowSidebarLayout, NarrowSidebarTriggerMode } from './settings/types';
 import {
     LocalStorageKeys,
-    NOTEBOOK_NAVIGATOR_CALENDAR_VIEW,
     NOTEBOOK_NAVIGATOR_FOLDER_NOTE_SIDEBAR_VIEW,
     NOTEBOOK_NAVIGATOR_VIEW,
     STORAGE_KEYS,
@@ -48,7 +47,7 @@ import { RecentNotesService } from './services/RecentNotesService';
 import type { ExternalIconProviderController } from './services/icons/external/ExternalIconProviderController';
 import type { ExternalIconProviderId } from './services/icons/external/providerRegistry';
 import type { NavigateToFolderOptions } from './hooks/useNavigatorReveal';
-import { isNotebookNavigatorCalendarView, isNotebookNavigatorView } from './view/viewGuards';
+import { isNotebookNavigatorView } from './view/viewGuards';
 import { LEGACY_STORAGE_KEYS, localStorage } from './utils/localStorage';
 import { INTERNAL_NOTEBOOK_NAVIGATOR_API, NotebookNavigatorAPI } from './api/NotebookNavigatorAPI';
 import { initializeDatabase, shutdownDatabase } from './storage/fileOperations';
@@ -69,9 +68,6 @@ import registerWorkspaceEvents from './services/workspace/registerWorkspaceEvent
 import registerNavigatorCommands from './services/commands/registerNavigatorCommands';
 import type { RevealFileOptions } from './hooks/useNavigatorReveal';
 import {
-    type CalendarPlacement,
-    type CalendarLeftPlacement,
-    type CalendarWeeksToShow,
     type AlphaSortOrder,
     type FeatureImagePixelSizeSetting,
     type FeatureImageSizeSetting,
@@ -175,9 +171,6 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
     private folderNoteSidebarService: FolderNoteSidebarService | null = null;
     private settingTab: LazyNotebookNavigatorSettingTab | null = null;
     private hasWorkspaceLayoutReady = false;
-    private lastCalendarPlacement: CalendarPlacement | null = null;
-    private calendarPlacementRequestId = 0;
-    private calendarCursorDateIso: string | null = null;
     private readonly settingsController = new PluginSettingsController({
         keys: this.keys,
         loadData: () => this.loadData(),
@@ -766,13 +759,6 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
             const { NotebookNavigatorView } = require('./view/NotebookNavigatorView') as typeof import('./view/NotebookNavigatorView');
             return new NotebookNavigatorView(leaf, this);
         });
-        this.registerView(NOTEBOOK_NAVIGATOR_CALENDAR_VIEW, leaf => {
-            const { NotebookNavigatorCalendarView } =
-                // Obsidian registerView callbacks must construct views synchronously.
-                // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded on first use
-                require('./view/NotebookNavigatorCalendarView') as typeof import('./view/NotebookNavigatorCalendarView');
-            return new NotebookNavigatorCalendarView(leaf, this);
-        });
         this.registerView(NOTEBOOK_NAVIGATOR_FOLDER_NOTE_SIDEBAR_VIEW, leaf => {
             const { FolderNoteSidebarPlaceholderView } =
                 // Obsidian registerView callbacks must construct views synchronously.
@@ -847,8 +833,6 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
 
                 // Trigger Style Settings plugin to parse our settings
                 this.app.workspace.trigger('parse-style-settings');
-
-                this.applyCalendarPlacementView({ force: true, reveal: false });
 
                 recordStartupDiagnostic('layout.readyTasks.complete');
                 recordStartupUserVisible({ shouldActivateOnStartup });
@@ -1078,29 +1062,6 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
     }
 
     /**
-     * Updates calendar weeks to show and persists to local storage.
-     */
-    public setCalendarWeeksToShow(weeks: CalendarWeeksToShow): void {
-        this.preferencesController.setCalendarWeeksToShow(weeks);
-    }
-
-    public setCalendarPlacement(placement: CalendarPlacement): void {
-        this.preferencesController.setCalendarPlacement(placement);
-    }
-
-    public setCalendarLeftPlacement(placement: CalendarLeftPlacement): void {
-        this.preferencesController.setCalendarLeftPlacement(placement);
-    }
-
-    public getCalendarCursorDateIso(): string | null {
-        return this.calendarCursorDateIso;
-    }
-
-    public setCalendarCursorDateIso(dateIso: string): void {
-        this.calendarCursorDateIso = dateIso;
-    }
-
-    /**
      * Updates the default list mode and persists to local storage.
      */
     public setDefaultListMode(mode: ListDisplayMode): void {
@@ -1176,14 +1137,6 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
 
     public setPinShortcuts(value: boolean): void {
         this.preferencesController.setPinShortcuts(value);
-    }
-
-    public setShowCalendar(value: boolean): void {
-        this.preferencesController.setShowCalendar(value);
-    }
-
-    public toggleShowCalendar(): void {
-        this.preferencesController.toggleShowCalendar();
     }
 
     public setFocusedFolderMode(value: boolean): void {
@@ -1371,14 +1324,6 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
                 const view = leaf.view;
                 if (isNotebookNavigatorView(view)) {
                     // Halt preview/tag generation loops inside each React view
-                    view.stopContentProcessing();
-                }
-            }
-
-            const calendarLeaves = this.app.workspace.getLeavesOfType(NOTEBOOK_NAVIGATOR_CALENDAR_VIEW);
-            for (const leaf of calendarLeaves) {
-                const view = leaf.view;
-                if (isNotebookNavigatorCalendarView(view)) {
                     view.stopContentProcessing();
                 }
             }
@@ -1664,56 +1609,6 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
         this.onSettingsUpdate();
     }
 
-    private isObsidianSettingsModalOpen(): boolean {
-        if (typeof document === 'undefined') {
-            return false;
-        }
-
-        return activeDocument.querySelector('.modal.mod-settings, .modal-container.mod-settings') !== null;
-    }
-
-    private applyCalendarPlacementView(options: { force?: boolean; reveal?: boolean; activate?: boolean } = {}): void {
-        if (this.isUnloading || !this.hasWorkspaceLayoutReady) {
-            return;
-        }
-
-        const coordinator = this.workspaceCoordinator;
-        if (!coordinator) {
-            return;
-        }
-
-        const nextPlacement = this.settings.calendarEnabled ? this.settings.calendarPlacement : null;
-        const previousPlacement = this.lastCalendarPlacement;
-        const force = options.force ?? false;
-
-        if (!force && previousPlacement === nextPlacement) {
-            return;
-        }
-
-        this.lastCalendarPlacement = nextPlacement;
-        const requestId = ++this.calendarPlacementRequestId;
-
-        if (nextPlacement === 'right-sidebar') {
-            const reveal = options.reveal ?? false;
-            const activate = options.activate ?? reveal;
-            runAsyncAction(() =>
-                coordinator.ensureCalendarViewInRightSidebar({
-                    reveal,
-                    activate,
-                    shouldContinue: () =>
-                        !this.isUnloading &&
-                        this.hasWorkspaceLayoutReady &&
-                        this.calendarPlacementRequestId === requestId &&
-                        this.settings.calendarEnabled &&
-                        this.settings.calendarPlacement === 'right-sidebar'
-                })
-            );
-            return;
-        }
-
-        coordinator.detachCalendarViewLeaves();
-    }
-
     /**
      * Removes unused metadata entries from settings and saves
      */
@@ -1766,13 +1661,6 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
                 // Silently ignore errors from settings update callbacks
             }
         });
-
-        const shouldRevealCalendarView =
-            this.lastCalendarPlacement !== 'right-sidebar' &&
-            this.settings.calendarEnabled &&
-            this.settings.calendarPlacement === 'right-sidebar';
-        const shouldActivateCalendarView = shouldRevealCalendarView && !this.isObsidianSettingsModalOpen();
-        this.applyCalendarPlacementView({ reveal: shouldRevealCalendarView, activate: shouldActivateCalendarView });
     }
 
     /**

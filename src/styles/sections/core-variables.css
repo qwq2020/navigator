@@ -300,29 +300,6 @@ body {
     --nn-theme-header-button-active-icon-color: var(--text-normal);
     --nn-theme-header-button-disabled-icon-color: var(--icon-color);
 
-    /* -- Calendar -- */
-
-    /* Calendar labels */
-    --nn-theme-calendar-header-color: var(--nn-theme-foreground);
-    --nn-theme-calendar-weekday-color: var(--nn-theme-foreground-muted);
-    --nn-theme-calendar-week-color: var(--nn-theme-foreground-muted);
-    --nn-theme-calendar-day-in-month-color: var(--nn-theme-foreground);
-    --nn-theme-calendar-day-outside-month-color: var(--nn-theme-foreground-faded);
-
-    /* Day states */
-    --nn-theme-calendar-weekend-bg: color-mix(in srgb, var(--nn-theme-foreground) 10%, transparent);
-    --nn-theme-calendar-hover-bg: var(--background-modifier-hover);
-    --nn-theme-calendar-day-today-color: var(--nn-theme-calendar-day-in-month-color);
-    --nn-theme-calendar-day-today-bg: var(--text-selection);
-    --nn-theme-calendar-day-active-border-color: var(--interactive-accent);
-    --nn-theme-calendar-day-active-border-width: 2px;
-
-    /* Indicators and feature images */
-    --nn-theme-calendar-note-indicator-color: var(--nn-theme-foreground-faded);
-    --nn-theme-calendar-unfinished-task-indicator-color: var(--nn-theme-calendar-note-indicator-color);
-    --nn-theme-calendar-feature-image-text-color: white;
-    --nn-theme-calendar-feature-image-overlay-color: rgb(0 0 0 / 0.05);
-
     /* -- Pane divider -- */
     --nn-theme-divider-border-color: var(--divider-color);
     --nn-theme-divider-resize-handle-hover-bg: var(--interactive-accent);
@@ -344,7 +321,6 @@ body {
 
 .theme-dark {
     --nn-theme-pinned-shortcut-shadow-color: rgba(0, 0, 0, 0.18);
-    --nn-theme-calendar-feature-image-overlay-color: rgb(0 0 0 / 0.3);
     /* Derived from the mobile pane background instead of the divider color, because themes such as
        Minimal set a black divider color. Deriving it keeps the handle darker than a custom pane background. */
     --nn-theme-mobile-shortcuts-handle-color: color-mix(in srgb, var(--nn-theme-mobile-bg), #000000 50%);

@@ -20,7 +20,7 @@
 import React, { useEffect, useImperativeHandle, forwardRef, useRef, useState, useCallback, useLayoutEffect, useMemo } from 'react';
 import { Platform, TFile, TFolder } from 'obsidian';
 import { useExpansionState } from '../context/ExpansionContext';
-import { useSelectionState, useSelectionDispatch, resolvePrimarySelectedFile } from '../context/SelectionContext';
+import { useSelectionState, useSelectionDispatch } from '../context/SelectionContext';
 import { useServices } from '../context/ServicesContext';
 import { useActiveProfile, useSettingsState } from '../context/SettingsContext';
 import { useUIState, useUIDispatch, type ContentPane } from '../context/UIStateContext';
@@ -82,7 +82,6 @@ import { NavigationPane } from './NavigationPane';
 import type { NavigationPaneHandle } from './NavigationPane';
 import type { NavigateToPropertyOptions } from '../utils/propertyNavigation';
 import type { NavigateToTagOptions } from '../utils/tagNavigation';
-import { Calendar } from './calendar';
 import type { SearchShortcut } from '../types/shortcuts';
 import { showNotice } from '../utils/noticeUtils';
 import { EMPTY_SEARCH_NAV_FILTER_STATE, type SearchNavFilterState } from '../types/search';
@@ -153,7 +152,7 @@ export interface NotebookNavigatorHandle {
     navigateToFile: (file: TFile, options?: RevealFileOptions) => boolean;
     // Reveals a file while preserving the current navigation context when possible
     revealFileInNearestFolder: (file: TFile, options?: RevealFileOptions) => void;
-    // Selects a note or periodic shortcut's note without revealing it and shows the shortcut with `shortcutKey` as selected
+    // Selects a note shortcut's note without revealing it and shows the shortcut with `shortcutKey` as selected
     selectNoteShortcut: (note: TFile, shortcutKey: string) => void;
     focusVisiblePane: () => void;
     focusNavigationPane: () => void;
@@ -848,60 +847,6 @@ export const NotebookNavigatorComponent = React.memo(
             });
         }, [selectionState]);
 
-        const ensureSelectedFileVisible = useCallback(() => {
-            const handle = listPaneRef.current;
-            if (!handle) {
-                return;
-            }
-
-            const selectedFile = resolvePrimarySelectedFile(app, selectionState);
-            if (!selectedFile) {
-                return;
-            }
-
-            const index = handle.getIndexOfPath(selectedFile.path);
-            if (index < 0) {
-                return;
-            }
-
-            handle.virtualizer?.scrollToIndex(index, { align: 'auto' });
-        }, [app, selectionState]);
-
-        const scheduleEnsureSelectionsVisible = useCallback(() => {
-            const scheduleScroll = () => {
-                ensureSelectedNavigationItemVisible();
-                ensureSelectedFileVisible();
-            };
-
-            if (typeof requestAnimationFrame !== 'undefined') {
-                window.requestAnimationFrame(() => {
-                    window.requestAnimationFrame(scheduleScroll);
-                });
-                return;
-            }
-
-            window.setTimeout(scheduleScroll, 0);
-        }, [ensureSelectedFileVisible, ensureSelectedNavigationItemVisible]);
-
-        const prevSinglePaneCalendarWeekCountRef = useRef<number | null>(null);
-        const handleSinglePaneCalendarWeekCountChange = useCallback(
-            (count: number) => {
-                if (!uiState.singlePane) {
-                    return;
-                }
-
-                const prevCount = prevSinglePaneCalendarWeekCountRef.current;
-                prevSinglePaneCalendarWeekCountRef.current = count;
-
-                if (prevCount === count) {
-                    return;
-                }
-
-                scheduleEnsureSelectionsVisible();
-            },
-            [scheduleEnsureSelectionsVisible, uiState.singlePane]
-        );
-
         // Expose methods via ref
         useImperativeHandle(ref, () => {
             // Retrieves currently selected files or falls back to single selected file
@@ -1483,12 +1428,6 @@ export const NotebookNavigatorComponent = React.memo(
             return { width: `${paneSize}px`, height: '100%' };
         }, [uiState.singlePane, orientation, paneSize, navigationPaneSizing.minSize]);
 
-        const shouldRenderSinglePaneCalendar =
-            uiState.singlePane &&
-            settings.calendarEnabled &&
-            uxPreferences.showCalendar &&
-            settings.calendarPlacement === 'left-sidebar' &&
-            settings.calendarLeftPlacement === 'below';
         const { folderNavigationSource, folderDecorationModel, navRainbowState } = useFolderDecorationState();
 
         // Focused-folder mode scopes the navigation tree to the top-level folder of the active file.
@@ -1588,7 +1527,6 @@ export const NotebookNavigatorComponent = React.memo(
                         onRevealProperty={revealProperty}
                         onModifySearchWithTag={handleModifySearchWithTag}
                         onModifySearchWithProperty={handleModifySearchWithProperty}
-                        onModifySearchWithDateFilter={handleModifySearchWithDateFilter}
                     />
                     <ListPane
                         ref={listPaneRef}
@@ -1603,14 +1541,6 @@ export const NotebookNavigatorComponent = React.memo(
                         onRevealProperty={revealProperty}
                         resizeHandleProps={!uiState.singlePane ? resizeHandleProps : undefined}
                     />
-                    {shouldRenderSinglePaneCalendar ? (
-                        <div className="nn-single-pane-calendar">
-                            <Calendar
-                                onWeekCountChange={handleSinglePaneCalendarWeekCountChange}
-                                onAddDateFilter={handleModifySearchWithDateFilter}
-                            />
-                        </div>
-                    ) : null}
                 </div>
             </div>
         );

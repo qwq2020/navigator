@@ -21,7 +21,6 @@ import { normalizeOptionalVaultFolderPath } from '../utils/pathUtils';
 import { normalizePropertyNodeId } from '../utils/propertyTree';
 import { casefold } from '../utils/recordUtils';
 import { normalizeTagPath } from '../utils/tagUtils';
-import type { CalendarNoteKind } from '../utils/calendarNotes';
 import type { SearchProvider } from './search';
 
 /**
@@ -32,8 +31,7 @@ export const ShortcutType = {
     NOTE: 'note',
     SEARCH: 'search',
     TAG: 'tag',
-    PROPERTY: 'property',
-    PERIODIC: 'periodic'
+    PROPERTY: 'property'
 } as const;
 
 export type ShortcutType = (typeof ShortcutType)[keyof typeof ShortcutType];
@@ -120,18 +118,9 @@ export interface PropertyShortcut extends ShortcutAlias {
 }
 
 /**
- * Shortcut to the periodic note of `kind` for the current day, week, month, quarter or year. It stores no path: the
- * note is resolved from the calendar settings each time, so the shortcut moves to the next note when the period ends.
- */
-export interface PeriodicShortcut extends ShortcutAlias {
-    type: typeof ShortcutType.PERIODIC;
-    kind: CalendarNoteKind;
-}
-
-/**
  * Union type of all possible shortcut types
  */
-export type ShortcutEntry = FolderShortcut | NoteShortcut | SearchShortcut | TagShortcut | PropertyShortcut | PeriodicShortcut;
+export type ShortcutEntry = FolderShortcut | NoteShortcut | SearchShortcut | TagShortcut | PropertyShortcut;
 
 /**
  * Type guard to check if a shortcut is a folder shortcut
@@ -259,10 +248,6 @@ export function isPropertyShortcut(shortcut: ShortcutEntry): shortcut is Propert
     return shortcut.type === ShortcutType.PROPERTY;
 }
 
-export function isPeriodicShortcut(shortcut: ShortcutEntry): shortcut is PeriodicShortcut {
-    return shortcut.type === ShortcutType.PERIODIC;
-}
-
 /**
  * Returns a deterministic key for the provided shortcut.
  * Keys are used to identify shortcuts without storing separate IDs.
@@ -286,10 +271,6 @@ export function getShortcutKey(shortcut: ShortcutEntry): string {
 
     if (isSearchShortcut(shortcut)) {
         return `${ShortcutType.SEARCH}:${normalizeSearchShortcutName(shortcut.name)}`;
-    }
-
-    if (isPeriodicShortcut(shortcut)) {
-        return `${ShortcutType.PERIODIC}:${shortcut.kind}`;
     }
 
     // Exhaustive check - ensures compiler warns if new shortcut type is added

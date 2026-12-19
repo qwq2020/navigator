@@ -42,8 +42,6 @@ export const STRINGS_ZH_CN = {
         featureImageAlt: '特色图片', // Alt text for thumbnail/preview images (English: Feature image)
         unknownError: '未知错误', // Generic fallback when an error has no message (English: Unknown error)
         clipboardWriteError: '无法写入剪贴板',
-        previous: '上一个', // Generic aria label for previous navigation (English: Previous)
-        next: '下一个' // Generic aria label for next navigation (English: Next)
     },
 
     // List pane
@@ -77,7 +75,6 @@ export const STRINGS_ZH_CN = {
         properties: '属性',
         folders: '文件夹',
         tags: '标签',
-        calendar: '导航日历',
         reorderRootFoldersTitle: '重新排列导航',
         reorderRootFoldersHint: '使用箭头或拖动来重新排列',
         vaultRootLabel: '仓库',
@@ -90,31 +87,6 @@ export const STRINGS_ZH_CN = {
         unpinShortcutsAndRecentFiles: '取消固定快捷方式和最近文件',
         resizePinnedShortcuts: '调整固定快捷方式的大小',
         profileMenuAria: '更改仓库配置文件'
-    },
-
-    navigationCalendar: {
-        ariaLabel: '导航日历',
-        dailyNotesNotEnabled: '未启用日记核心插件。',
-        noteHiddenByProfile: '日历笔记已被当前仓库配置文件隐藏。',
-        createDailyNote: {
-            title: '新建日记',
-            message: '文件 {filename} 不存在。是否创建？',
-            confirmButton: '创建'
-        },
-        helpModal: {
-            title: '日历快捷键',
-            items: [
-                '点击任意日期以打开或创建日记。周、月、季度和年份的操作方式相同。',
-                '日期下方的实心圆点表示有笔记。空心圆点表示有未完成的任务。',
-                '如果笔记有特色图片，它会显示为该日期的背景。'
-            ],
-            dateFilterCmdCtrl: '`Cmd/Ctrl`+点击日期，按该日期筛选文件列表。',
-            dateFilterOptionAlt: '`Option/Alt`+点击日期，按该日期筛选文件列表。'
-        }
-    },
-
-    dailyNotes: {
-        createFailed: '创建日记失败。'
     },
 
     templates: {
@@ -144,14 +116,6 @@ export const STRINGS_ZH_CN = {
         removeAll: '移除所有快捷方式',
         removeAllConfirm: '移除所有快捷方式？',
         folderNotesPinned: '已固定 {count} 个文件夹笔记',
-        addPeriodicNote: '添加周期笔记',
-        periodicNotes: {
-            day: '日记',
-            week: '周记',
-            month: '月记',
-            quarter: '季度笔记',
-            year: '年记'
-        }
     },
 
     // Pane header
@@ -160,8 +124,6 @@ export const STRINGS_ZH_CN = {
         expandAllFolders: '展开所有项目', // Tooltip for button that expands all items (English: Expand all items)
         collapseAllListGroups: '折叠所有列表分组',
         expandAllListGroups: '展开所有列表分组',
-        showCalendar: '显示日历',
-        hideCalendar: '隐藏日历',
         newFolder: '新建文件夹', // Tooltip for create new folder button (English: New folder)
         newNote: '新建笔记', // Tooltip for create new note button (English: New note)
         mobileBackToNavigation: '返回导航', // Mobile-only back button text to return to navigation pane (English: Back to navigation)
@@ -369,8 +331,6 @@ export const STRINGS_ZH_CN = {
             duplicateMultipleFiles: '复制 {count} 个文件',
             renameFile: '重命名文件',
             deleteFile: '删除文件',
-            setCalendarHighlight: '设置高亮',
-            removeCalendarHighlight: '移除高亮',
             deleteMultipleFiles: '删除 {count} 个文件'
         },
         folder: {
@@ -614,7 +574,6 @@ export const STRINGS_ZH_CN = {
                 'nav-recent-files': '最近文件',
                 'nav-expand-all': '全部展开',
                 'nav-collapse-all': '全部折叠',
-                'nav-calendar': '日历',
                 'nav-tree-expand': '树形箭头：展开',
                 'nav-tree-collapse': '树形箭头：折叠',
                 'nav-hidden-items': '隐藏项目',
@@ -865,7 +824,7 @@ export const STRINGS_ZH_CN = {
         welcome: {
             title: '欢迎使用 {pluginName}',
             introText:
-                '您好，欢迎使用 Notebook Navigator，一款更好用的 Obsidian 文件浏览器和日历。它会介绍两个窗格的工作方式，帮助您快速上手。',
+                '您好，欢迎使用 Notebook Navigator，一款更好用的 Obsidian 文件浏览器。它会介绍两个窗格的工作方式，帮助您快速上手。',
             thanksText: '祝您使用 Notebook Navigator 愉快！',
             closeButton: '以后再说'
         }
@@ -1005,20 +964,11 @@ export const STRINGS_ZH_CN = {
         open: '打开', // Command palette: Opens the Notebook Navigator view (English: Open)
         toggleLeftSidebar: '切换左侧边栏', // Command palette: Toggles left sidebar, opening Notebook Navigator when uncollapsing (English: Toggle left sidebar)
         openHomepage: '打开主页', // Command palette: Opens the Notebook Navigator view and loads the homepage file (English: Open homepage)
-        openDailyNote: '打开日记',
-        openWeeklyNote: '打开周记',
-        openMonthlyNote: '打开月记',
-        openQuarterlyNote: '打开季度笔记',
-        openYearlyNote: '打开年记',
-        openNextPeriodicNote: '打开下一个周期笔记',
-        openPreviousPeriodicNote: '打开上一个周期笔记',
-        openParentPeriodicNote: '打开上级周期笔记',
         revealFile: '定位文件', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: '搜索', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: '搜索整个仓库', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
         toggleDualPane: '切换双窗格布局', // Command palette: Toggles between single-pane and dual-pane layout (English: Toggle dual pane layout)
         toggleDualPaneOrientation: '切换双窗格方向', // Command palette: Toggles dual-pane orientation between horizontal and vertical (English: Toggle dual pane orientation)
-        toggleCalendar: '切换日历', // Command palette: Toggles showing the calendar overlay in the navigation pane (English: Toggle calendar)
         selectVaultProfile: '选择仓库配置文件', // Command palette: Opens a modal to choose a different vault profile (English: Switch vault profile)
         selectVaultProfile1: '选择仓库配置文件 1', // Command palette: Activates the first vault profile without opening the modal (English: Select vault profile 1)
         selectVaultProfile2: '选择仓库配置文件 2', // Command palette: Activates the second vault profile without opening the modal (English: Select vault profile 2)
@@ -1064,7 +1014,6 @@ export const STRINGS_ZH_CN = {
     // Plugin UI
     plugin: {
         viewName: 'Notebook Navigator', // Name shown in the view header/tab (English: Notebook Navigator)
-        calendarViewName: '日历', // Name shown in the view header/tab (English: Calendar)
         folderNoteSidebarViewName: '文件夹笔记', // Name shown in the folder note sidebar tab (English: Folder note)
         ribbonTooltip: 'Notebook Navigator', // Tooltip for the ribbon icon in the left sidebar (English: Notebook Navigator)
         revealInNavigator: '在 Notebook Navigator 中定位', // Context menu item to reveal a file in the navigator (English: Reveal in Notebook Navigator)
@@ -1117,7 +1066,7 @@ export const STRINGS_ZH_CN = {
             configuration: '配置',
             navigationPane: '导航窗格',
             listPane: '列表窗格',
-            calendarAndTools: '日历和工具'
+            tools: '工具'
         },
         pages: {
             displayFilters: {
@@ -1216,16 +1165,6 @@ export const STRINGS_ZH_CN = {
                     date: '日期',
                     parentFolder: '父文件夹',
                     wordAndCharacterCount: '字数和字符数'
-                }
-            },
-            calendar: {
-                label: '导航日历',
-                description: '日历显示、日期笔记、模板、区域设置和侧边栏位置。',
-                groups: {
-                    appearance: '外观',
-                    leftSidebar: '左侧边栏',
-                    calendarIntegration: '日历集成',
-                    rightSidebar: '右侧边栏'
                 }
             },
             iconPacks: {
@@ -1701,144 +1640,16 @@ export const STRINGS_ZH_CN = {
                 name: '将最近文件与快捷方式一起固定',
                 desc: '固定快捷方式时包含最近文件。'
             },
-            enableCalendar: {
-                name: '启用日历',
-                desc: '启用 Notebook Navigator 的日历功能。'
-            },
-            calendarPlacement: {
-                name: '日历位置',
-                desc: '在左侧边栏或右侧边栏中显示。',
-                options: {
-                    leftSidebar: '左侧边栏',
-                    rightSidebar: '右侧边栏'
-                }
-            },
-            calendarSinglePanePlacement: {
-                name: '单窗格位置',
-                desc: '单窗格模式下日历显示的位置。',
-                options: {
-                    navigationPane: '导航窗格',
-                    belowPanes: '窗格下方'
-                }
-            },
-            calendarLocale: {
-                name: '日历语言',
-                desc: '控制日历日期格式、周编号和每周的第一天。',
-                options: {
-                    systemDefault: '系统默认'
-                }
-            },
-            calendarWeekendDays: {
-                name: '周末',
-                desc: '用不同的背景颜色显示周末。',
-                options: {
-                    none: '无',
-                    satSun: '周六和周日',
-                    friSat: '周五和周六',
-                    thuFri: '周四和周五'
-                }
-            },
-            calendarMonthNameFormat: {
-                name: '月份名称格式',
-                desc: '显示完整（一月）或简称（1月）的月份名称。',
-                options: {
-                    full: '一月（完整）',
-                    short: '1月（简称）'
-                }
-            },
             showInfoButtons: {
                 name: '显示信息按钮',
-                desc: '在搜索栏和日历标题中显示信息按钮。'
-            },
-            calendarLeftSidebarWeeksToShow: {
-                name: '左侧边栏显示周数',
-                desc: '右侧边栏的日历始终显示完整月份。',
-                options: {
-                    fullMonth: '完整月份',
-                    oneWeek: '1 周',
-                    weeksCount: '{count} 周'
-                }
-            },
-            calendarHighlightToday: {
-                name: '高亮今天日期',
-                desc: '使用背景颜色和加粗文本高亮今天日期。'
-            },
-            calendarShowFeatureImage: {
-                name: '显示特色图片',
-                desc: '在日历中显示笔记的特色图片。'
-            },
-            calendarShowTasks: {
-                name: '显示任务',
-                desc: '在包含未完成任务的日、周和月上显示指示器。'
-            },
-            calendarShowWeekNumber: {
-                name: '显示周号',
-                desc: '在每行开头显示周号。'
-            },
-            calendarShowQuarter: {
-                name: '显示季度',
-                desc: '在日历标题中添加季度标签。'
-            },
-            calendarShowOutsideMonthDays: {
-                name: '显示其他月份的日期',
-                desc: '当日历显示整月时，显示上个月和下个月的日期。'
-            },
-            calendarShowYearCalendar: {
-                name: '显示年历',
-                desc: '在右侧边栏中显示年份导航和月份网格。'
-            },
-            calendarConfirmBeforeCreate: {
-                name: '创建前确认',
-                desc: '点击没有笔记的日期时显示确认对话框。'
-            },
-            calendarShowHiddenItems: {
-                name: '显示隐藏项目',
-                desc: '启用时，日历始终显示所有日历笔记，包括被仓库配置文件过滤器隐藏的笔记。'
-            },
-            dailyNoteSource: {
-                name: '日记来源',
-                desc: '日历笔记的来源。',
-                options: {
-                    dailyNotes: '日记（核心插件）',
-                    notebookNavigator: 'Notebook Navigator'
-                },
-                info: {
-                    dailyNotes: '文件夹和日期格式在日记核心插件中配置。'
-                }
-            },
-            calendarPeriodicNotesLocale: {
-                name: '周期笔记语言',
-                desc: '控制 Notebook Navigator 周期笔记路径中本地化的月份名称、星期名称、周号和每周起始日。',
-                options: {
-                    calendar: '日历',
-                    obsidian: 'Obsidian'
-                }
+                desc: '在搜索栏中显示信息按钮。'
             },
 
-            periodicNotesRootFolder: {
-                name: '根文件夹（仓库配置文件）',
-                desc: '周期笔记的基础文件夹。日期模式可以包含子文件夹。随所选仓库配置文件更改。',
-                placeholder: '个人/日记'
-            },
             templateFolderLocation: {
                 name: '模板文件夹位置',
                 desc: '模板文件选择器显示此文件夹中的笔记。',
                 placeholder: '模板',
-                usage: '模板文件夹中的模板用于日历笔记、文件夹笔记、文件夹模板和从模板新建笔记。在导航日历 > 日历集成中配置日历模板，在文件夹和文件夹笔记 > 文件夹笔记文件中配置文件夹笔记模板。'
-            },
-            calendarDailyNotePattern: {
-                name: '日记',
-                desc: '使用 Moment 日期格式设置路径。将子文件夹名称用方括号括起来，例如 [Work]/YYYY。点击模板图标设置模板。在文件操作与模板 > 模板中设置模板文件夹位置。',
-                placeholder: 'YYYY/YYYYMMDD',
-                parsingError: '模式必须能格式化并重新解析为完整日期（年、月、日）。'
-            },
-            calendarPeriodicNotePatterns: {
-                momentDescPrefix: '使用 ',
-                momentLinkText: 'Moment 日期格式',
-                momentDescSuffix:
-                    ' 设置路径。将子文件夹名称用方括号括起来，例如 [Work]/YYYY。点击模板图标设置模板。在文件操作与模板 > 模板中设置模板文件夹位置。',
-                example: '当前语法：{path}',
-                weekYearWarning: '"gggg" 和 "GGGG" 是周年份，因此新年前后的日期可能得到错误的年份。请使用 "YYYY"。'
+                usage: '模板文件夹中的模板用于文件夹笔记、文件夹模板和从模板新建笔记。在文件夹和文件夹笔记 > 文件夹笔记文件中配置文件夹笔记模板。'
             },
             templateEngine: {
                 name: '模板引擎',
@@ -1873,38 +1684,10 @@ export const STRINGS_ZH_CN = {
             },
             folderTemplates: {
                 name: '文件夹模板',
-                desc: '新笔记使用其所在文件夹或最近的上级文件夹的模板。在文件夹右键菜单中设置模板。日历、日记和文件夹笔记的模板优先。',
+                desc: '新笔记使用其所在文件夹或最近的上级文件夹的模板。在文件夹右键菜单中设置模板。文件夹笔记的模板优先。',
                 empty: '未设置文件夹模板。',
                 scopeSubfolders: '文件夹及子文件夹',
                 scopeFolder: '仅此文件夹'
-            },
-            calendarWeeklyNotePattern: {
-                name: '周记',
-                parsingError: '模式必须能格式化并重新解析为完整周（年份和周数，或 "YYYY"、月和日）。',
-                dailyNotePathError: '该模式生成的路径与日记模式相同。请为周记使用其他模式。',
-                isoWeeksWarning:
-                    '周记使用 ISO 周（"W" 或 "G"），因此日历以星期一作为每周的第一天，并显示 ISO 周数。若要让周遵循语言设置，请使用 "gggg" 与 "ww"。',
-                calendarYearWarning:
-                    '周记从 "YYYY" 取年份，因此始于十二月的第 1 周会得到上一年。请使用 "GGGG" 与 "WW"，或 "gggg" 与 "ww"。',
-                mixedWeekTokensWarning:
-                    '周记混用了 ISO 周标记（"W" 或 "G"）和语言周标记（"w" 或 "g"）。ISO 周请使用 "GGGG" 与 "WW"，遵循语言设置的周请使用 "gggg" 与 "ww"。',
-                weekPathMismatchWarning:
-                    '日历语言与周期笔记语言的每周起始日或周编号不同，因此周记路径与日历中的周不一致。请将两者设为相同的语言，或在 ISO 周中使用 "GGGG" 与 "WW"。'
-            },
-            calendarMonthlyNotePattern: {
-                name: '月记',
-                parsingError: '模式必须能格式化并重新解析为完整月份（年、月）。'
-            },
-            calendarQuarterlyNotePattern: {
-                name: '季度笔记',
-                parsingError: '模式必须能格式化并重新解析为完整季度（年、季度）。'
-            },
-            calendarYearlyNotePattern: {
-                name: '年记',
-                parsingError: '模式必须能格式化并重新解析为完整年份（年）。'
-            },
-            periodicNoteTemplateFile: {
-                current: '模板文件：{name}'
             },
             showTooltips: {
                 name: '显示工具提示',
@@ -2079,21 +1862,12 @@ export const STRINGS_ZH_CN = {
                 chooseButton: '选择文件',
                 options: {
                     none: '无',
-                    file: '文件',
-                    dailyNote: '日记',
-                    weeklyNote: '周记',
-                    monthlyNote: '月记',
-                    quarterlyNote: '季度笔记',
-                    yearlyNote: '年记'
+                    file: '文件'
                 },
                 file: {
                     name: '主页：启动文件',
                     empty: '未选择文件'
                 },
-                createMissing: {
-                    name: '主页：不存在时创建笔记',
-                    desc: '启动或执行命令时，如果定期笔记不存在则创建。'
-                }
             },
             showFileDate: {
                 name: '显示日期',

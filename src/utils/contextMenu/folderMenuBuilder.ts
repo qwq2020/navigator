@@ -32,7 +32,7 @@ import { casefold } from '../../utils/recordUtils';
 import { EXCALIDRAW_PLUGIN_ID, TLDRAW_PLUGIN_ID } from '../../constants/pluginIds';
 import { addFolderStyleChangeActions, addFolderStyleMenu } from './styleMenuBuilder';
 import { TemplateFileModal } from '../../modals/TemplateFileModal';
-import { normalizeCalendarCustomRootFolder } from '../calendarCustomNotePatterns';
+import { normalizeTemplateFolderPath } from '../pathUtils';
 import { createNoteFromTemplateInFolder, isTemplateFolderConfigured } from '../fileCreationUtils';
 import { resolveFolderDisplayName } from '../folderDisplayName';
 import { INTERNAL_NOTEBOOK_NAVIGATOR_API } from '../../api/NotebookNavigatorAPI';
@@ -180,7 +180,7 @@ export function buildFolderCreationMenu(params: FolderMenuBuilderParams, folderD
                     showNotice(strings.templates.folderNotSet, { variant: 'warning' });
                     return;
                 }
-                new TemplateFileModal(app, normalizeCalendarCustomRootFolder(settings.calendarTemplateFolder), async templateFile => {
+                new TemplateFileModal(app, normalizeTemplateFolderPath(settings.calendarTemplateFolder), async templateFile => {
                     // Changing the template keeps the subfolder scope chosen in settings.
                     const includeSubfolders = plugin.settings.folderTemplates[folder.path]?.includeSubfolders ?? true;
                     plugin.settings.folderTemplates[folder.path] = { template: templateFile.path, includeSubfolders };

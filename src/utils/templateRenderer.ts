@@ -53,7 +53,6 @@ export interface TemplateRenderContext {
     path: string;
     /**
      * Date that `{{date}}`, `{{yesterday}}`, `{{tomorrow}}` and weekday tokens resolve against.
-     * Periodic notes pass the start of their period so the tokens describe the note rather than the moment it was created.
      * When null, the current date is used.
      */
     date: MomentInstance | null;

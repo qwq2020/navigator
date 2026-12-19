@@ -326,9 +326,9 @@ export class NotebookNavigatorView extends ItemView {
     }
 
     /**
-     * Selects a note or periodic shortcut's note in the current folder, tag or property context without expanding or
-     * scrolling the navigation pane, and shows the shortcut with `shortcutKey` as selected, as a click does. Auto-reveal
-     * then skips the note when it opens, because it is already the selected file.
+     * Selects a note shortcut's note in the current folder, tag or property context without expanding or scrolling the
+     * navigation pane, and shows the shortcut with `shortcutKey` as selected, as a click does. Auto-reveal then skips the
+     * note when it opens, because it is already the selected file.
      */
     selectNoteShortcut(note: TFile, shortcutKey: string) {
         this.componentHandle?.selectNoteShortcut(note, shortcutKey);

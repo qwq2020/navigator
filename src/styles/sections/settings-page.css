@@ -66,11 +66,6 @@
     height: 16px;
 }
 
-.nn-setting-calendar-pattern-example-text {
-    font-size: inherit;
-    font-weight: var(--font-semibold);
-}
-
 .nn-setting-property-keys-count-line {
     margin-top: var(--size-2-1);
 }

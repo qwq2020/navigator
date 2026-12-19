@@ -19,7 +19,6 @@
 import React from 'react';
 import type { Virtualizer } from '@tanstack/react-virtual';
 import type { CombinedNavigationItem } from '../../types/virtualization';
-import type { CSSPropertiesWithVars } from '../../types';
 import { strings } from '../../i18n';
 import { getNavigationItemRenderKey } from '../../utils/navigationIndex';
 import { NavigationPaneHeader } from '../NavigationPaneHeader';
@@ -34,8 +33,7 @@ type RenderNavigationItemFn = (
 
 interface NavigationPaneLayoutProps {
     navigationPaneRef: React.MutableRefObject<HTMLDivElement | null>;
-    navigationPaneStyle: CSSPropertiesWithVars;
-    shouldRenderCalendarOverlay: boolean;
+    navigationPaneStyle?: React.CSSProperties;
     isShortcutSorting: boolean;
     isMobile: boolean;
     isPinnedShortcutsResizing: boolean;
@@ -72,7 +70,6 @@ interface NavigationPaneLayoutProps {
     navigationScrollMargin: number;
     shouldRenderBottomToolbarInsidePanel: boolean;
     shouldRenderBottomToolbarOutsidePanel: boolean;
-    calendarOverlay: React.ReactNode;
 }
 
 interface NavigationPaneRowProps {
@@ -142,7 +139,6 @@ function getAdjacentFilledClassName(
 export function NavigationPaneLayout({
     navigationPaneRef,
     navigationPaneStyle,
-    shouldRenderCalendarOverlay,
     isShortcutSorting,
     isMobile,
     isPinnedShortcutsResizing,
@@ -178,15 +174,13 @@ export function NavigationPaneLayout({
     rowVirtualizer,
     navigationScrollMargin,
     shouldRenderBottomToolbarInsidePanel,
-    shouldRenderBottomToolbarOutsidePanel,
-    calendarOverlay
+    shouldRenderBottomToolbarOutsidePanel
 }: NavigationPaneLayoutProps) {
     return (
         <div
             ref={navigationPaneRef}
             className="nn-navigation-pane"
             style={navigationPaneStyle}
-            data-calendar={shouldRenderCalendarOverlay ? 'true' : undefined}
             data-shortcut-sorting={isShortcutSorting ? 'true' : undefined}
             data-shortcuts-resizing={!isMobile && isPinnedShortcutsResizing ? 'true' : undefined}
         >
@@ -306,7 +300,6 @@ export function NavigationPaneLayout({
                 </div>
                 {shouldRenderBottomToolbarInsidePanel ? <div className="nn-pane-bottom-toolbar">{navigationToolbar}</div> : null}
             </div>
-            {calendarOverlay}
             {shouldRenderBottomToolbarOutsidePanel ? <div className="nn-pane-bottom-toolbar">{navigationToolbar}</div> : null}
         </div>
     );

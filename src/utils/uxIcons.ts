@@ -26,7 +26,6 @@ export type UXIconId =
     | 'nav-shortcuts'
     | 'nav-expand-all'
     | 'nav-collapse-all'
-    | 'nav-calendar'
     | 'nav-hidden-items'
     | 'nav-root-reorder'
     | 'nav-focused-folder'
@@ -61,7 +60,7 @@ export type UXIconId =
     | 'file-word-count'
     | 'file-character-count';
 
-export type UXIconCategory = 'navigationPane' | 'folders' | 'tags' | 'properties' | 'listPane' | 'fileItems' | 'calendar';
+export type UXIconCategory = 'navigationPane' | 'folders' | 'tags' | 'properties' | 'listPane' | 'fileItems';
 
 export interface UXIconDefinition {
     id: UXIconId;
@@ -108,8 +107,7 @@ export const UX_ICON_DEFINITIONS: UXIconDefinition[] = [
     { id: 'list-pinned', category: 'listPane', defaultIconId: '' },
     { id: 'file-unfinished-task', category: 'fileItems', defaultIconId: 'square-check' },
     { id: 'file-word-count', category: 'fileItems', defaultIconId: 'sigma' },
-    { id: 'file-character-count', category: 'fileItems', defaultIconId: 'type' },
-    { id: 'nav-calendar', category: 'calendar', defaultIconId: 'calendar-days' }
+    { id: 'file-character-count', category: 'fileItems', defaultIconId: 'type' }
 ];
 
 const UX_ICON_ID_SET: ReadonlySet<string> = new Set(UX_ICON_DEFINITIONS.map(definition => definition.id));

@@ -190,8 +190,7 @@ spacers).
 
 - **Virtualizer setup**: Height estimation mirrors `FileItem` logic, looking up preview availability synchronously and
   respecting compact mode. The hook supports `scrollMargin` and `scrollPaddingStart`; the current list pane passes
-  `scrollMargin: 0` and uses `scrollPaddingEnd` for the iOS floating toolbar. Calendar overlay changes trigger a
-  follow-up `scrollToIndexSafely` outside the hook.
+  `scrollMargin: 0` and uses `scrollPaddingEnd` for the iOS floating toolbar.
 - **Manual sort edit mode**: `ListPane` passes `enabled: false` and renders `ManualSortListContent` instead of
   `ListPaneVirtualContent`, so the list virtualizer and list keyboard scroll handling are inactive during manual-sort
   edits.
@@ -216,7 +215,7 @@ spacers).
   against the current index version when `revealFileOnListChanges` is enabled and a file is selected. Search filters
   queue a `top` scroll when the selected file drops out of the filtered list, respecting mobile suppression flags.
 - **Direct safe-scroll consumers**: `useListPaneKeyboard`, `useListPaneSelectionCoordinator`, inline rename, property
-  keyboard reordering, and calendar overlay correction call `scrollToIndexSafely` directly after resolving current
+  keyboard reordering call `scrollToIndexSafely` directly after resolving current
   indices. These paths bypass the pending queue but still use sticky-header and bottom-overlay correction.
 - **Height estimate updates**: The hook refreshes virtualizer size estimates when row-height inputs change, when storage
   becomes ready after cold boot, and when the in-memory database reports preview, feature image, tag, property, word

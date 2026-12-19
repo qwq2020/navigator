@@ -117,11 +117,4 @@ describe('shortcuts', () => {
             expect(getShortcutKey(nfcShortcut)).toBe(getShortcutKey(nfdShortcut));
         });
     });
-
-    describe('periodic shortcuts', () => {
-        it('builds one key per kind regardless of the alias', () => {
-            expect(getShortcutKey({ type: ShortcutType.PERIODIC, kind: 'week' })).toBe('periodic:week');
-            expect(getShortcutKey({ type: ShortcutType.PERIODIC, kind: 'week', alias: 'This week' })).toBe('periodic:week');
-        });
-    });
 });

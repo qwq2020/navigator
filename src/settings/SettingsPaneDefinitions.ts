@@ -19,7 +19,6 @@
 import { strings } from '../i18n';
 import type { SettingDefinitionItem } from 'obsidian';
 import { createAdvancedSettingDefinitions } from './tabs/AdvancedTab';
-import { createCalendarSettingDefinitions } from './tabs/CalendarTab';
 import { createFoldersAndFolderNotesSettingDefinitions, createTagsPropertiesSettingDefinitions } from './tabs/ContentTab';
 import { createDisplayFiltersSettingDefinitions } from './tabs/DisplayFiltersTab';
 import { createFilesSettingDefinitions } from './tabs/FilesTab';
@@ -44,7 +43,6 @@ export type SettingsPaneId =
     | 'file-operations'
     | 'frontmatter'
     | 'notes'
-    | 'calendar'
     | 'icon-packs'
     | 'advanced';
 
@@ -75,8 +73,8 @@ export const SETTINGS_PAGE_GROUP_DEFINITIONS: SettingsPageGroupDefinition[] = [
         items: ['list-pane', 'frontmatter', 'notes']
     },
     {
-        getHeading: () => strings.settings.pageGroups.calendarAndTools,
-        items: ['calendar', 'icon-packs', 'advanced']
+        getHeading: () => strings.settings.pageGroups.tools,
+        items: ['icon-packs', 'advanced']
     }
 ];
 
@@ -140,12 +138,6 @@ const SETTINGS_PANE_DEFINITIONS: SettingsPaneDefinition[] = [
         getLabel: () => strings.settings.pages.fileDisplay.label,
         getDescription: () => strings.settings.pages.fileDisplay.description,
         createDefinitions: createNotesSettingDefinitions
-    },
-    {
-        id: 'calendar',
-        getLabel: () => strings.settings.pages.calendar.label,
-        getDescription: () => strings.settings.pages.calendar.description,
-        createDefinitions: createCalendarSettingDefinitions
     },
     {
         id: 'icon-packs',

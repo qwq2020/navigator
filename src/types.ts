@@ -31,12 +31,6 @@ import type { CSSProperties } from 'react';
 export const NOTEBOOK_NAVIGATOR_VIEW = 'notebook-navigator';
 
 /**
- * Unique identifier for the Notebook Navigator calendar view type.
- * Used by Obsidian to register and manage the right sidebar calendar view.
- */
-export const NOTEBOOK_NAVIGATOR_CALENDAR_VIEW = 'notebook-navigator-calendar';
-
-/**
  * Unique identifier for the folder note sidebar placeholder view.
  * Used to keep a stable right sidebar slot when no folder note is open.
  */
@@ -303,9 +297,6 @@ export interface LocalStorageKeys {
     navIndentKey: string;
     navItemHeightKey: string;
     navItemHeightScaleTextKey: string;
-    calendarPlacementKey: string;
-    calendarLeftPlacementKey: string;
-    calendarWeeksToShowKey: string;
     defaultListModeKey: string;
     compactItemHeightKey: string;
     compactItemHeightScaleTextKey: string;
@@ -370,9 +361,6 @@ export const STORAGE_KEYS: LocalStorageKeys = {
     navIndentKey: 'notebook-navigator-nav-indent',
     navItemHeightKey: 'notebook-navigator-nav-item-height',
     navItemHeightScaleTextKey: 'notebook-navigator-nav-item-height-scale-text',
-    calendarPlacementKey: 'notebook-navigator-calendar-placement',
-    calendarLeftPlacementKey: 'notebook-navigator-calendar-left-placement',
-    calendarWeeksToShowKey: 'notebook-navigator-calendar-weeks-to-show',
     defaultListModeKey: 'notebook-navigator-default-list-mode',
     compactItemHeightKey: 'notebook-navigator-compact-item-height',
     compactItemHeightScaleTextKey: 'notebook-navigator-compact-item-height-scale-text',
@@ -390,7 +378,6 @@ export interface UXPreferences {
     includeDescendantNotes: boolean;
     showHiddenItems: boolean;
     pinShortcuts: boolean;
-    showCalendar: boolean;
     /** Show only the top-level folder that contains the active file in the navigation tree */
     focusedFolderMode: boolean;
 }

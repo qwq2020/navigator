@@ -15,18 +15,14 @@ Updated: July 9, 2026
 
 ## Overview
 
-The Notebook Navigator plugin renders React applications inside two Obsidian `ItemView` implementations:
-`NotebookNavigatorView` (main navigator) and `NotebookNavigatorCalendarView` (calendar right sidebar). Both trees are
-mounted with `createRoot` and wrapped in `React.StrictMode`.
+The Notebook Navigator plugin renders a React application inside the `NotebookNavigatorView` Obsidian `ItemView`.
+The tree is mounted with `createRoot` and wrapped in `React.StrictMode`.
 
-The main navigator UI renders `NavigationPane` and `ListPane` in dual-pane and single-pane layouts, and can also mount
-an inline `Calendar` panel in single-pane mode when the left-sidebar calendar placement is configured below the panes.
+The navigator UI renders `NavigationPane` and `ListPane` in dual-pane and single-pane layouts.
 During normal browsing and searching, both panes combine pane-level chrome with a virtualized scroll region for rows.
 Both panes use `@tanstack/react-virtual` to mount only the rows required for the viewport plus overscan. The list pane
 temporarily swaps the virtualized list for `ManualSortListContent` while manual-sort edit mode is active.
 
-The calendar right-sidebar view renders `CalendarRightSidebar`, which hosts `Calendar` in sidebar mode and forwards
-date-filter actions to the main navigator view.
 
 Storage is provided through `StorageContext`, which coordinates `IndexedDBStorage`, an in-memory mirror, and the
 `ContentProviderRegistry`. Components read cached preview data, metadata, and tag/property trees synchronously during render, and
@@ -51,7 +47,7 @@ corresponding virtual items exist.
 
 Both virtualizers use `scrollMargin`, and the list pane also uses `scrollPaddingStart`. The navigation pane uses
 `scrollPaddingEnd` when bottom overlays need extra space. The list pane uses `scrollPaddingEnd` for the iOS floating
-toolbar only; calendar overlay changes are handled by a follow-up scroll after the layout updates.
+toolbar only.
 
 ### 2. Synchronous Storage Mirror
 
@@ -96,7 +92,7 @@ Ten providers wrap the primary navigator React tree:
 
 - `SettingsContext` – persisted plugin settings and mutation helpers
 - `UXPreferencesContext` – runtime-only preferences (search active, include descendant notes, show hidden items, pin
-  shortcuts, calendar visibility)
+  shortcuts)
 - `RecentDataContext` – recent notes list and recent icon history sourced from local storage
 - `ServicesContext` – Obsidian app handles plus file system operations, command queue, metadata service, tag operations,
   property operations, tag tree service, property tree service, and Omnisearch integration
@@ -113,7 +109,6 @@ focus and the current single-pane view to that content pane. Activating `search`
 and sets the current single-pane view to `files`, where search is rendered. Background search-filter updates, implicit
 auto-reveal, and navigation calls with `skipFocus` do not dispatch pane activation.
 
-The calendar right-sidebar tree uses `SettingsContext`, `UXPreferencesContext`, and `ServicesContext` only.
 
 ### 5. Stable Rendering Contracts
 
@@ -141,15 +136,6 @@ graph TD
     NC -->|isStorageReady=true| NNC["NotebookNavigatorComponent"];
     NNC --> NPR["NavigationPane"];
     NNC --> LPR["ListPane"];
-    NNC --> SPC["Single-pane Calendar (optional)"];
-```
-
-### Calendar right-sidebar stack
-
-```mermaid
-graph TD
-    CV["NotebookNavigatorCalendarView"] --> SM["React.StrictMode"] --> SP["SettingsProvider"] --> UX["UXPreferencesProvider"] --> SVC["ServicesProvider"] --> CRS["CalendarRightSidebar"];
-    CRS --> CAL["Calendar"];
 ```
 
 ### NavigationPane subtree
@@ -168,7 +154,6 @@ graph TD
     SC -->|normal mode| NPL["Virtualized navigation list"];
     SC -->|root reorder| NRP["NavigationRootReorderPanel"];
     NPR --> NTBI["NavigationToolbar iOS / bottom toolbar"];
-    NPR --> CAL["Calendar overlay"];
 ```
 
 ### ListPane subtree
@@ -184,7 +169,6 @@ graph TD
     PANEL -->|normal mode| LPL["ListPaneVirtualContent"];
     PANEL -->|manual sort edit| MSL["ManualSortListContent"];
     LPR --> LTBI["ListToolbar iOS / bottom toolbar"];
-    LPR --> CAL["Calendar overlay"];
 ```
 
 ## Component Responsibilities
@@ -202,24 +186,6 @@ graph TD
 - Dispatches `notebook-navigator-visible` on mobile when the drawer becomes visible so scroll hooks can resume pending
   reveal operations.
 - Cleans up container classes and unmounts the React tree on view close.
-
-### NotebookNavigatorCalendarView
-
-**Location**: `src/view/NotebookNavigatorCalendarView.tsx`
-
-- Creates a React root for the calendar right-sidebar leaf and mounts `SettingsProvider` + `UXPreferencesProvider` +
-  `ServicesProvider`.
-- Renders `CalendarRightSidebar` as the calendar-only UI surface.
-- Registers a settings listener to keep platform-specific container classes in sync.
-- Unregisters listeners, unmounts the React tree, and tears down view container classes on close.
-
-### CalendarRightSidebar
-
-**Location**: `src/components/CalendarRightSidebar.tsx`
-
-- Hosts the `Calendar` component configured for right-sidebar mode (`weeksToShowOverride={6}`, `isRightSidebar={true}`).
-- Resolves the primary navigator leaf, opening it through `plugin.activateView()` when needed.
-- Forwards calendar date-filter actions to `NotebookNavigatorView.addDateFilterToSearch(...)` and reveals the navigator leaf when applicable.
 
 ### NotebookNavigatorContainer
 
@@ -255,15 +221,14 @@ graph TD
   commands, drag activation, and swipe gestures.
 - Bridges list search filters into `NavigationPane` for tag and property highlighting via `searchNavFilters`.
 - Applies CSS custom properties for navigation item height, indentation, and font sizes once per settings change.
-- Renders `NavigationPane`, `ListPane`, and the optional inline single-pane `Calendar` in the
-  correct pane arrangement.
+- Renders `NavigationPane` and `ListPane` in the correct pane arrangement.
 
 ### NavigationPaneHeader
 
 **Location**: `src/components/NavigationPaneHeader.tsx`
 
 - Desktop header providing dual/single pane toggle, profile menu trigger, expand/collapse all, hidden item toggle, root
-  reorder toggle, calendar toggle, and new folder action.
+  reorder toggle, and new folder action.
 - Mobile variant renders a simplified profile menu trigger when multiple profiles exist.
 - Defers tree-refresh callbacks with `requestAnimationFrame` so scroll hooks can remeasure after batch operations.
 
@@ -278,8 +243,7 @@ graph TD
 
 **Location**: `src/components/NavigationToolbar.tsx`
 
-- Mobile toolbar providing expand/collapse, hidden item toggle, root reorder toggle, calendar toggle, and new folder
-  action.
+- Mobile toolbar providing expand/collapse, hidden item toggle, root reorder toggle, and new folder action.
 - Rendered at the top on Android. On iOS, floating toolbars render inside the pane; non-floating toolbars render in the
   bottom toolbar container.
 
@@ -303,20 +267,6 @@ graph TD
 **Location**: `src/components/NavigationBanner.tsx`
 
 - Renders the configured banner image by resolving the vault file path to a resource URL.
-
-### Calendar
-
-**Location**: `src/components/calendar/Calendar.tsx`
-
-- Renders the calendar overlay and integrates daily note creation/opening workflows.
-- Separates resolved vault files from profile-visible files so hidden notes supply no indicators or content and hidden
-  destination folders block creation unless hidden items are shown. The `calendarShowHiddenItems` setting
-  disables profile visibility for the calendar, treating every note as shown.
-- Calls `onWeekCountChange` so parent panes can update scroll padding and CSS variables for the calendar layout.
-- Resolves no note for days outside the displayed month when `calendarShowOutsideMonthDays` is disabled in the full month
-  grid, so `CalendarGrid` renders those cells empty and no indicators or content are loaded for them.
-- Delegates presentation to `src/components/calendar/CalendarHeader.tsx`, `src/components/calendar/CalendarGrid.tsx`,
-  and `src/components/calendar/CalendarYearPanel.tsx`.
 
 ### NavigationRootReorderPanel
 
@@ -369,8 +319,7 @@ graph TD
   space actions and file menus.
 - Maintains drop-zone attributes for drag-and-drop moves and exposes scroll handlers for reveal operations and search
   reset behavior.
-- Uses `scrollMargin: 0` with `useListPaneScroll`. `scrollPaddingEnd` covers the iOS floating toolbar only; calendar
-  overlay changes trigger a follow-up scroll instead of participating in `scrollPaddingEnd`.
+- Uses `scrollMargin: 0` with `useListPaneScroll`. `scrollPaddingEnd` covers the iOS floating toolbar only.
 - Persists search active state through `UXPreferences` and debounces input before triggering expensive filtering.
 
 ### SearchInput
@@ -493,7 +442,7 @@ const { rowVirtualizer, scrollContainerRefCallback, requestScroll } = useNavigat
   headers when the selection's files before search filtering share one extension.
 - `useListPaneScroll` feeds `listItems` into `useVirtualizer`, calculating heights with `getListPaneMeasurements`,
   preview availability (`hasPreview`), search metadata, and appearance settings. The current implementation uses
-  `scrollMargin: 0`; the calendar overlay is handled by a follow-up `scrollToIndex` when its height changes.
+  `scrollMargin: 0`.
 - The hook maintains a single pending scroll request with ranked priorities, from lowest to highest: `top`,
   `list-structure-change`, `visibility-change`, `folder-navigation`, then `reveal`. It executes the selected request
   after the index version matches the expected rebuild.
@@ -502,8 +451,7 @@ const { rowVirtualizer, scrollContainerRefCallback, requestScroll } = useNavigat
   matching the measurement logic used by `useListPaneScroll`.
 - `ListPaneVirtualContent` tracks hovered file path at the scroller level and `ListPane` suppresses quick-action hover
   panels while the virtualizer reports active scrolling.
-- List row wrappers position from `virtualItem.start`; the current list pane passes `scrollMargin: 0`, and calendar
-  overlay alignment is handled by follow-up scroll correction.
+- List row wrappers position from `virtualItem.start`; the current list pane passes `scrollMargin: 0`.
 - Manual-sort edit mode disables list scroll virtualization (`enabled: false`) and renders `ManualSortListContent`
   instead of `ListPaneVirtualContent`.
 

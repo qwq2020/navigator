@@ -37,7 +37,6 @@ function getNavigationToolbarButtons(): ToolbarButtonConfig<NavigationToolbarBut
         { id: 'toggleDualPane', iconType: 'ux', iconId: 'nav-show-dual-pane', label: strings.paneHeader.showDualPane },
         { id: 'expandCollapse', iconType: 'ux', iconId: 'nav-expand-all', label: strings.paneHeader.expandAllFolders },
         { id: 'hiddenItems', iconType: 'ux', iconId: 'nav-hidden-items', label: strings.paneHeader.showExcludedItems },
-        { id: 'calendar', iconType: 'ux', iconId: 'nav-calendar', label: strings.paneHeader.showCalendar },
         { id: 'rootReorder', iconType: 'ux', iconId: 'nav-root-reorder', label: strings.paneHeader.reorderRootFolders },
         {
             id: 'focusedFolder',
@@ -85,9 +84,6 @@ export function renderToolbarButtonsSetting(
 
     if (toolbar === 'navigation') {
         const navigationToolbarButtons = getNavigationToolbarButtons().filter(button => {
-            if (button.id === 'calendar') {
-                return plugin.settings.calendarEnabled;
-            }
             // The dual pane toggle renders only in the desktop pane header, which desktop
             // and tablets always show; phones never render it
             if (button.id === 'toggleDualPane') {

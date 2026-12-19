@@ -27,10 +27,6 @@ Updated: August 1, 2026
     - [Pane titles](#pane-titles)
     - [Pane headers](#pane-headers)
     - [Header buttons](#header-buttons)
-  - [Calendar](#calendar)
-    - [Calendar labels](#calendar-labels)
-    - [Day states](#day-states)
-    - [Indicators and feature images](#indicators-and-feature-images)
   - [Pane divider](#pane-divider)
   - [Mobile](#mobile)
 - [Complete Theme Example](#complete-theme-example)
@@ -89,9 +85,6 @@ Define variables under `.theme-light` and `.theme-dark` when modes need differen
   --nn-theme-file-selected-bg: #ffccff;
   --nn-theme-file-preview-color: #ff99cc;
   --nn-theme-file-tag-custom-color-text-color: #000000;
-
-  /* Calendar */
-  --nn-theme-calendar-feature-image-overlay-color: rgb(0 0 0 / 0.05);
 }
 
 /* Dark mode */
@@ -114,9 +107,6 @@ Define variables under `.theme-light` and `.theme-dark` when modes need differen
   --nn-theme-file-selected-bg: #663366;
   --nn-theme-file-preview-color: #cc99cc;
   --nn-theme-file-tag-custom-color-text-color: #ffffff;
-
-  /* Calendar */
-  --nn-theme-calendar-feature-image-overlay-color: rgb(0 0 0 / 0.3);
 }
 ```
 
@@ -351,38 +341,6 @@ These variables are shared by the navigation and list panes.
 | `--nn-theme-header-button-active-icon-color` | `var(--text-normal)` | Active header button icon color |
 | `--nn-theme-header-button-disabled-icon-color` | `var(--icon-color)` | Disabled header button icon color |
 
-### Calendar
-
-#### Calendar labels
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `--nn-theme-calendar-header-color` | `var(--nn-theme-foreground)` | Month, year, and header button text color |
-| `--nn-theme-calendar-weekday-color` | `var(--nn-theme-foreground-muted)` | Weekday label text color |
-| `--nn-theme-calendar-week-color` | `var(--nn-theme-foreground-muted)` | Week number text color |
-| `--nn-theme-calendar-day-in-month-color` | `var(--nn-theme-foreground)` | Current-month day text color |
-| `--nn-theme-calendar-day-outside-month-color` | `var(--nn-theme-foreground-faded)` | Outside-month day text color |
-
-#### Day states
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `--nn-theme-calendar-weekend-bg` | `color-mix(in srgb, var(--nn-theme-foreground) 10%, transparent)` | Weekend day background |
-| `--nn-theme-calendar-hover-bg` | `var(--background-modifier-hover)` | Calendar button and day background when hovered |
-| `--nn-theme-calendar-day-today-color` | `var(--nn-theme-calendar-day-in-month-color)` | Today text color |
-| `--nn-theme-calendar-day-today-bg` | `var(--text-selection)` | Today highlight background |
-| `--nn-theme-calendar-day-active-border-color` | `var(--interactive-accent)` | Selection outline color |
-| `--nn-theme-calendar-day-active-border-width` | `2px` | Selection outline thickness |
-
-#### Indicators and feature images
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `--nn-theme-calendar-note-indicator-color` | `var(--nn-theme-foreground-faded)` | Daily note indicator color |
-| `--nn-theme-calendar-unfinished-task-indicator-color` | `var(--nn-theme-calendar-note-indicator-color)` | Unfinished task indicator color |
-| `--nn-theme-calendar-feature-image-text-color` | `white` | Feature image day text color |
-| `--nn-theme-calendar-feature-image-overlay-color` | `rgb(0 0 0 / 0.05)` in light mode, `rgb(0 0 0 / 0.3)` in dark mode | Feature image overlay color |
-
 ### Pane divider
 
 These variables apply in desktop and tablet dual-pane layouts.
@@ -569,27 +527,6 @@ supported by Notebook Navigator:
   --nn-theme-header-button-active-bg: #4a78c8;
   --nn-theme-header-button-active-icon-color: #ffffff;
   --nn-theme-header-button-disabled-icon-color: #5c5c5c;
-
-  /* Calendar labels */
-  --nn-theme-calendar-header-color: var(--nn-theme-foreground);
-  --nn-theme-calendar-weekday-color: var(--nn-theme-foreground-muted);
-  --nn-theme-calendar-week-color: var(--nn-theme-foreground-muted);
-  --nn-theme-calendar-day-in-month-color: var(--nn-theme-foreground);
-  --nn-theme-calendar-day-outside-month-color: var(--nn-theme-foreground-faded);
-
-  /* Calendar day states */
-  --nn-theme-calendar-weekend-bg: rgba(169, 183, 198, 0.1);
-  --nn-theme-calendar-hover-bg: #4b5059;
-  --nn-theme-calendar-day-today-color: #ffffff;
-  --nn-theme-calendar-day-today-bg: #4a78c8;
-  --nn-theme-calendar-day-active-border-color: rgba(169, 183, 198, 0.5);
-  --nn-theme-calendar-day-active-border-width: 2px;
-
-  /* Calendar indicators and feature images */
-  --nn-theme-calendar-note-indicator-color: #4a78c8;
-  --nn-theme-calendar-unfinished-task-indicator-color: #4a78c8;
-  --nn-theme-calendar-feature-image-text-color: #ffffff;
-  --nn-theme-calendar-feature-image-overlay-color: rgb(0 0 0 / 0.05);
 
   /* Pane divider */
   --nn-theme-divider-border-color: #323232;

@@ -53,11 +53,9 @@ import {
     PROPERTIES_ROOT_VIRTUAL_FOLDER_ID,
     RECENT_NOTES_VIRTUAL_FOLDER_ID,
     SHORTCUTS_VIRTUAL_FOLDER_ID,
-    TAGS_ROOT_VIRTUAL_FOLDER_ID,
-    type CSSPropertiesWithVars
+    TAGS_ROOT_VIRTUAL_FOLDER_ID
 } from '../../types';
 import { STORAGE_KEYS } from '../../types';
-import { Calendar } from '../calendar';
 import { NavigationBanner } from '../NavigationBanner';
 import { NavigationRootReorderPanel } from '../NavigationRootReorderPanel';
 import { NavigationToolbar } from '../NavigationToolbar';
@@ -112,7 +110,7 @@ export interface NavigationPaneHandle {
     requestScroll: (path: string, options: { align?: 'auto' | 'center' | 'start' | 'end'; itemType: ItemType }) => void;
     triggerSelectedItemCollapse: () => boolean;
     openShortcutByNumber: (shortcutNumber: number) => Promise<boolean>;
-    // Selects a note or periodic shortcut's note without revealing it and shows the shortcut with `shortcutKey` as selected
+    // Selects a note shortcut's note without revealing it and shows the shortcut with `shortcutKey` as selected
     selectNoteShortcut: (note: TFile, shortcutKey: string) => void;
 }
 
@@ -133,7 +131,6 @@ interface NavigationPaneProps {
     onRevealProperty: (propertyNodeId: string, options?: RevealPropertyOptions) => boolean;
     onModifySearchWithTag: (tag: string, operator: InclusionOperator) => void;
     onModifySearchWithProperty: (key: string, value: string | null, operator: InclusionOperator) => void;
-    onModifySearchWithDateFilter: (dateToken: string) => void;
 }
 
 export const NavigationPane = React.memo(
@@ -177,26 +174,10 @@ export const NavigationPane = React.memo(
             onRevealProperty,
             onModifySearchWithTag,
             onModifySearchWithProperty,
-            onModifySearchWithDateFilter,
             uiScale
         } = props;
 
         const showHiddenItems = uxPreferences.showHiddenItems;
-        const showCalendar = uxPreferences.showCalendar;
-        const isVerticalDualPane = !uiState.singlePane && uiState.effectiveDualPaneOrientation === 'vertical';
-        const shouldRenderCalendarOverlay =
-            settings.calendarEnabled &&
-            settings.calendarPlacement === 'left-sidebar' &&
-            showCalendar &&
-            ((!uiState.singlePane && !isVerticalDualPane) ||
-                (uiState.singlePane && settings.calendarLeftPlacement === 'navigation' && uiState.currentSinglePaneView === 'navigation'));
-
-        const [calendarWeekCount, setCalendarWeekCount] = useState<number>(() => settings.calendarWeeksToShow);
-        useEffect(() => {
-            if (settings.calendarWeeksToShow !== 6) {
-                setCalendarWeekCount(settings.calendarWeeksToShow);
-            }
-        }, [settings.calendarWeeksToShow]);
 
         const navigationPaneRef = useRef<HTMLDivElement | null>(null);
         const navigationBannerRef = useRef<HTMLDivElement | null>(null);
@@ -421,8 +402,6 @@ export const NavigationPane = React.memo(
             'handleShortcutFolderNoteMouseDown',
             'handleShortcutNoteActivate',
             'handleShortcutNoteMouseDown',
-            'handleShortcutPeriodicActivate',
-            'handleShortcutPeriodicMouseDown',
             'handleRecentNoteActivate',
             'handleShortcutSearchActivate',
             'handleShortcutTagActivate',
@@ -796,32 +775,7 @@ export const NavigationPane = React.memo(
             requestScroll(normalizeNavigationPath(itemType, selectedPath), { align: 'auto', itemType });
         }, [requestScroll, selectionState]);
 
-        const prevCalendarOverlayVisibleRef = useRef<boolean>(shouldRenderCalendarOverlay);
-        const prevCalendarWeekCountRef = useRef<number>(calendarWeekCount);
         const prevShowAllTagsFolder = useRef(settings.showAllTagsFolder);
-        useEffect(() => {
-            const wasVisible = prevCalendarOverlayVisibleRef.current;
-            const prevWeekCount = prevCalendarWeekCountRef.current;
-            const becameVisible = shouldRenderCalendarOverlay && !wasVisible;
-            const weekCountChanged = shouldRenderCalendarOverlay && calendarWeekCount !== prevWeekCount;
-
-            prevCalendarOverlayVisibleRef.current = shouldRenderCalendarOverlay;
-            prevCalendarWeekCountRef.current = calendarWeekCount;
-
-            if (!becameVisible && !weekCountChanged) {
-                return;
-            }
-
-            const scheduleScroll = () => handleTreeUpdateComplete();
-            if (typeof requestAnimationFrame !== 'undefined') {
-                window.requestAnimationFrame(() => {
-                    window.requestAnimationFrame(scheduleScroll);
-                });
-                return;
-            }
-
-            window.setTimeout(scheduleScroll, 0);
-        }, [calendarWeekCount, handleTreeUpdateComplete, shouldRenderCalendarOverlay]);
 
         useEffect(() => {
             if (settings.showAllTagsFolder) {
@@ -1064,13 +1018,6 @@ export const NavigationPane = React.memo(
             isExcludedFolderPath: props.folderDecorationModel.isExcludedPath
         });
 
-        const navigationPaneStyle = useMemo<CSSPropertiesWithVars>(() => {
-            return {
-                ...(props.style ?? {}),
-                '--nn-calendar-week-count': calendarWeekCount
-            };
-        }, [calendarWeekCount, props.style]);
-
         const navigationToolbar = useMemo(() => {
             return (
                 <NavigationToolbar
@@ -1110,8 +1057,6 @@ export const NavigationPane = React.memo(
                         propertyShortcutKeysByNodeId: currentShortcuts.propertyShortcutKeysByNodeId,
                         addTagShortcut: currentShortcuts.addTagShortcut,
                         addPropertyShortcut: currentShortcuts.addPropertyShortcut,
-                        hasPeriodicShortcut: currentShortcuts.hasPeriodicShortcut,
-                        addPeriodicShortcut: currentShortcuts.addPeriodicShortcut,
                         removeShortcut: currentShortcuts.removeShortcut,
                         clearShortcuts: currentShortcuts.clearShortcuts
                     }
@@ -1316,8 +1261,7 @@ export const NavigationPane = React.memo(
                 <SortableContext items={shortcuts.shouldUseShortcutDnd ? shortcuts.shortcutIds : []} strategy={verticalListSortingStrategy}>
                     <NavigationPaneLayout
                         navigationPaneRef={navigationPaneRef}
-                        navigationPaneStyle={navigationPaneStyle}
-                        shouldRenderCalendarOverlay={shouldRenderCalendarOverlay}
+                        navigationPaneStyle={props.style}
                         isShortcutSorting={shortcuts.isShortcutSorting}
                         isMobile={isMobile}
                         isPinnedShortcutsResizing={isPinnedShortcutsResizing}
@@ -1354,13 +1298,6 @@ export const NavigationPane = React.memo(
                         navigationScrollMargin={navigationScrollMargin}
                         shouldRenderBottomToolbarInsidePanel={useMobileChrome && !isAndroid && shouldUseFloatingToolbars}
                         shouldRenderBottomToolbarOutsidePanel={useMobileChrome && !isAndroid && !shouldUseFloatingToolbars}
-                        calendarOverlay={
-                            shouldRenderCalendarOverlay ? (
-                                <div className="nn-navigation-calendar-overlay">
-                                    <Calendar onWeekCountChange={setCalendarWeekCount} onAddDateFilter={onModifySearchWithDateFilter} />
-                                </div>
-                            ) : null
-                        }
                     />
                 </SortableContext>
             </DndContext>

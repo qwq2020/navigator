@@ -30,14 +30,9 @@ import { isRecord } from '../../utils/typeGuards';
 import { DEFAULT_UI_SCALE, sanitizeUIScale } from '../../utils/uiScale';
 import {
     isAlphaSortOrder,
-    isCalendarPlacement,
-    isCalendarLeftPlacement,
     isListDisplayMode,
     isTagSortOrder,
     type AlphaSortOrder,
-    type CalendarPlacement,
-    type CalendarLeftPlacement,
-    type CalendarWeeksToShow,
     type ListDisplayMode,
     type NotebookNavigatorSettings,
     type TagSortOrder
@@ -124,27 +119,6 @@ function parseNavItemHeight(value: unknown): number | null {
     }
     const rounded = Math.round(parsed);
     if (rounded < 20 || rounded > 40) {
-        return null;
-    }
-    return rounded;
-}
-
-function parseCalendarPlacement(value: unknown): CalendarPlacement | null {
-    return isCalendarPlacement(value) ? value : null;
-}
-
-function parseCalendarLeftPlacement(value: unknown): CalendarLeftPlacement | null {
-    return isCalendarLeftPlacement(value) ? value : null;
-}
-
-// Parses the calendar weeks-to-show setting to a supported integer value.
-function parseCalendarWeeksToShow(value: unknown): CalendarWeeksToShow | null {
-    const parsed = parseFiniteNumber(value);
-    if (parsed === null) {
-        return null;
-    }
-    const rounded = Math.round(parsed);
-    if (rounded !== 1 && rounded !== 2 && rounded !== 3 && rounded !== 4 && rounded !== 5 && rounded !== 6) {
         return null;
     }
     return rounded;
@@ -408,99 +382,6 @@ export function resolvePinNavigationBanner(params: {
     // Seed local storage with a valid default value.
     const fallback = defaultSettings.pinNavigationBanner;
     localStorage.set(keys.pinNavigationBannerKey, fallback);
-    return { value: fallback, migrated: false };
-}
-
-/**
- * Resolves the calendar placement value with local overrides.
- */
-export function resolveCalendarPlacement(params: {
-    storedData: Record<string, unknown> | null;
-    keys: LocalStorageKeys;
-    defaultSettings: NotebookNavigatorSettings;
-}): MigrationResolution<CalendarPlacement> {
-    const { storedData, keys, defaultSettings } = params;
-
-    const storedLocal = localStorage.get<unknown>(keys.calendarPlacementKey);
-    const localValue = parseCalendarPlacement(storedLocal);
-    if (localValue !== null) {
-        // Local storage takes precedence for per-device preferences.
-        return { value: localValue, migrated: false };
-    }
-
-    const storedSetting = storedData?.['calendarPlacement'];
-    const settingValue = parseCalendarPlacement(storedSetting);
-    if (settingValue !== null) {
-        // Migrate legacy synced value into local storage.
-        localStorage.set(keys.calendarPlacementKey, settingValue);
-        return { value: settingValue, migrated: true };
-    }
-
-    // Seed local storage with a valid default value.
-    const fallback = defaultSettings.calendarPlacement;
-    localStorage.set(keys.calendarPlacementKey, fallback);
-    return { value: fallback, migrated: false };
-}
-
-/**
- * Resolves the calendar single-pane placement for left sidebar with local overrides.
- */
-export function resolveCalendarLeftPlacement(params: {
-    storedData: Record<string, unknown> | null;
-    keys: LocalStorageKeys;
-    defaultSettings: NotebookNavigatorSettings;
-}): MigrationResolution<CalendarLeftPlacement> {
-    const { storedData, keys, defaultSettings } = params;
-
-    const storedLocal = localStorage.get<unknown>(keys.calendarLeftPlacementKey);
-    const localValue = parseCalendarLeftPlacement(storedLocal);
-    if (localValue !== null) {
-        // Local storage takes precedence for per-device preferences.
-        return { value: localValue, migrated: false };
-    }
-
-    const storedSetting = storedData?.['calendarLeftPlacement'];
-    const settingValue = parseCalendarLeftPlacement(storedSetting);
-    if (settingValue !== null) {
-        // Migrate legacy synced value into local storage.
-        localStorage.set(keys.calendarLeftPlacementKey, settingValue);
-        return { value: settingValue, migrated: true };
-    }
-
-    // Seed local storage with a valid default value.
-    const fallback = defaultSettings.calendarLeftPlacement;
-    localStorage.set(keys.calendarLeftPlacementKey, fallback);
-    return { value: fallback, migrated: false };
-}
-
-/**
- * Resolves the calendar weeks-to-show value with local overrides.
- */
-export function resolveCalendarWeeksToShow(params: {
-    storedData: Record<string, unknown> | null;
-    keys: LocalStorageKeys;
-    defaultSettings: NotebookNavigatorSettings;
-}): MigrationResolution<CalendarWeeksToShow> {
-    const { storedData, keys, defaultSettings } = params;
-
-    const storedLocal = localStorage.get<unknown>(keys.calendarWeeksToShowKey);
-    const localValue = parseCalendarWeeksToShow(storedLocal);
-    if (localValue !== null) {
-        // Local storage takes precedence for per-device preferences.
-        return { value: localValue, migrated: false };
-    }
-
-    const storedSetting = storedData?.['calendarWeeksToShow'];
-    const settingValue = parseCalendarWeeksToShow(storedSetting);
-    if (settingValue !== null) {
-        // Migrate legacy synced value into local storage.
-        localStorage.set(keys.calendarWeeksToShowKey, settingValue);
-        return { value: settingValue, migrated: true };
-    }
-
-    // Seed local storage with a valid default value.
-    const fallback = defaultSettings.calendarWeeksToShow;
-    localStorage.set(keys.calendarWeeksToShowKey, fallback);
     return { value: fallback, migrated: false };
 }
 

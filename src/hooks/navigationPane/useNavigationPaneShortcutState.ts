@@ -243,8 +243,7 @@ export function useNavigationPaneShortcutState({
         return subscribeSelectionState(clearIfNoteDeselected);
     }, [selectedShortcut, selectionStateRef, subscribeSelectionState]);
 
-    // Clears a note marker when its shortcut no longer shows the selected note: a periodic shortcut moves to the next
-    // note when the period ends while the previous note stays selected, and a note shortcut's note can be deleted.
+    // Clears a note marker when its shortcut no longer shows the selected note, for example when that note is deleted.
     useEffect(() => {
         if (!selectedShortcut || selectedShortcut.target.type !== 'note') {
             return;

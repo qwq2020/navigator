@@ -28,16 +28,11 @@ import { createTestTFile } from './createTestTFile';
 const moment = (await vi.importActual<{ default: unknown }>('moment')).default;
 
 function createSettings(overrides: Partial<NotebookNavigatorSettings> = {}): NotebookNavigatorSettings {
-    const settings: NotebookNavigatorSettings = {
+    return {
         ...structuredClone(DEFAULT_SETTINGS),
-        calendarIntegrationMode: 'notebook-navigator',
-        calendarCustomFilePattern: 'YYYY/YYYYMMDD',
-        calendarLocale: 'en',
         dateFormat: 'YYYY-MM-DD',
         ...overrides
     };
-    settings.vaultProfiles[0].periodicNotesFolder = 'Journal';
-    return settings;
 }
 
 function createAppWithDailyNotes(options: { folder: string; format: string }): App {
@@ -50,7 +45,7 @@ function createAppWithDailyNotes(options: { folder: string; format: string }): A
 }
 
 describe('getNoteDisplayName', () => {
-    const app = new App();
+    const app = createAppWithDailyNotes({ folder: 'Journal', format: 'YYYY/YYYYMMDD' });
     const dailyNote = createTestTFile('Journal/2026/20260110.md');
     const otherNote = createTestTFile('Projects/Plan.md');
 
@@ -98,7 +93,6 @@ describe('getNoteDisplayName', () => {
         const settings = createSettings({ frontmatterNameFormat: '{{date:D MMM}} | {{name}}' });
 
         expect(getNoteDisplayName(app, settings, otherNote, 'Q3 plan')).toBe('Q3 plan');
-        // Inside the periodic notes folder but not matching the daily note pattern
         expect(getNoteDisplayName(app, settings, createTestTFile('Journal/2026/Ideas.md'), 'Ideas')).toBe('Ideas');
     });
 
@@ -108,17 +102,16 @@ describe('getNoteDisplayName', () => {
         expect(getNoteDisplayName(app, settings, otherNote, 'Q3 plan')).toBe('{{title}} Q3 plan {{date:}}');
     });
 
-    it('reads daily note dates with the current calendar settings', () => {
+    it('reads daily note dates with the core Daily Notes settings', () => {
         const format = '{{date:D MMM}} {{name}}';
         const settings = createSettings({ frontmatterNameFormat: format });
         expect(getNoteDisplayName(app, settings, dailyNote, 'Ski trip')).toBe('10 Jan Ski trip');
 
-        const changedPattern = createSettings({ frontmatterNameFormat: format, calendarCustomFilePattern: 'YYYY/YYYYDDMM' });
-        expect(getNoteDisplayName(app, changedPattern, dailyNote, 'Ski trip')).toBe('1 Oct Ski trip');
+        const changedFormat = createAppWithDailyNotes({ folder: 'Journal', format: 'YYYY/YYYYDDMM' });
+        expect(getNoteDisplayName(changedFormat, settings, dailyNote, 'Ski trip')).toBe('1 Oct Ski trip');
 
-        const changedFolder = createSettings({ frontmatterNameFormat: format });
-        changedFolder.vaultProfiles[0].periodicNotesFolder = 'Diary';
-        expect(getNoteDisplayName(app, changedFolder, dailyNote, 'Ski trip')).toBe('Ski trip');
+        const changedFolder = createAppWithDailyNotes({ folder: 'Diary', format: 'YYYY/YYYYMMDD' });
+        expect(getNoteDisplayName(changedFolder, settings, dailyNote, 'Ski trip')).toBe('Ski trip');
     });
 
     it('keeps the daily note date when the time zone changes', () => {
@@ -138,16 +131,10 @@ describe('getNoteDisplayName', () => {
         }
     });
 
-    it('reads daily note dates from the Daily Notes core plugin settings in Daily Notes mode', () => {
-        const settings = createSettings({ calendarIntegrationMode: 'daily-notes', frontmatterNameFormat: '{{date:D MMM}} {{name}}' });
-        const note = createTestTFile('Daily/2026-01-10.md');
+    it('shows only the frontmatter name when the Daily Notes core plugin is unavailable', () => {
+        const settings = createSettings({ frontmatterNameFormat: '{{date:D MMM}} {{name}}' });
+        const appWithoutDailyNotes = { internalPlugins: { getPluginById: () => undefined } } as unknown as App;
 
-        expect(getNoteDisplayName(createAppWithDailyNotes({ folder: 'Daily', format: 'YYYY-MM-DD' }), settings, note, 'Ski trip')).toBe(
-            '10 Jan Ski trip'
-        );
-        expect(getNoteDisplayName(createAppWithDailyNotes({ folder: 'Daily', format: 'YYYY-DD-MM' }), settings, note, 'Ski trip')).toBe(
-            '1 Oct Ski trip'
-        );
-        expect(getNoteDisplayName(app, settings, note, 'Ski trip')).toBe('Ski trip');
+        expect(getNoteDisplayName(appWithoutDailyNotes, settings, dailyNote, 'Ski trip')).toBe('Ski trip');
     });
 });

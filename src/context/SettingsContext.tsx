@@ -28,8 +28,7 @@ import {
     isNoteShortcut,
     isSearchShortcut,
     isTagShortcut,
-    isPropertyShortcut,
-    isPeriodicShortcut
+    isPropertyShortcut
 } from '../types/shortcuts';
 import {
     areNavRainbowSettingsEqual,
@@ -164,17 +163,6 @@ const areShortcutsEqual = (prev?: ShortcutEntry[] | null, next?: ShortcutEntry[]
             continue;
         }
 
-        if (isPeriodicShortcut(prevShortcut)) {
-            if (
-                !isPeriodicShortcut(nextShortcut) ||
-                prevShortcut.kind !== nextShortcut.kind ||
-                !areShortcutAliasesEqual(prevShortcut.alias, nextShortcut.alias)
-            ) {
-                return false;
-            }
-            continue;
-        }
-
         if (!isSearchShortcut(prevShortcut) || !isSearchShortcut(nextShortcut)) {
             return false;
         }
@@ -268,7 +256,6 @@ export function SettingsProvider({ children, plugin }: SettingsProviderProps) {
         const virtualFolderBackgroundColors = sanitizeRecord(plugin.settings.virtualFolderBackgroundColors);
         const tagIcons = sanitizeRecord(plugin.settings.tagIcons, isStringRecordValue);
         const propertyIcons = sanitizeRecord(plugin.settings.propertyIcons, isStringRecordValue);
-        const calendarMonthHighlights = sanitizeRecord(plugin.settings.calendarMonthHighlights, isStringRecordValue);
         const rawInterfaceIcons = plugin.settings.interfaceIcons;
         const interfaceIconsCache = previousInterfaceIconsRef.current;
         const interfaceIcons =
@@ -303,7 +290,6 @@ export function SettingsProvider({ children, plugin }: SettingsProviderProps) {
             virtualFolderBackgroundColors,
             tagIcons,
             propertyIcons,
-            calendarMonthHighlights,
             interfaceIcons,
             folderAppearances,
             tagAppearances,
@@ -369,7 +355,6 @@ export function SettingsProvider({ children, plugin }: SettingsProviderProps) {
         const fileVisibilityEqual = previous?.profile.fileVisibility === profile.fileVisibility;
         const navigationBanner = profile.navigationBanner ?? null;
         const navigationBannerEqual = previous?.navigationBanner === navigationBanner;
-        const periodicNotesFolderEqual = previous?.profile.periodicNotesFolder === profile.periodicNotesFolder;
         const nameEqual = previous?.profile.name === profile.name;
         const propertyKeysEqual = arePropertyKeysEqual(previous?.profile.propertyKeys, profile.propertyKeys);
         const shortcutsEqual = areShortcutsEqual(previous?.profile.shortcuts, profile.shortcuts);
@@ -385,7 +370,6 @@ export function SettingsProvider({ children, plugin }: SettingsProviderProps) {
             hiddenFileTagsEqual &&
             fileVisibilityEqual &&
             navigationBannerEqual &&
-            periodicNotesFolderEqual &&
             nameEqual &&
             propertyKeysEqual &&
             shortcutsEqual &&

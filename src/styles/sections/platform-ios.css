@@ -29,7 +29,7 @@ body.is-phone .notebook-navigator-ios.notebook-navigator-ios-floating-toolbars .
     overflow: visible;
 }
 
-/* iOS: anchor floating toolbar to the panel (above the calendar). */
+/* iOS: anchor floating toolbar to the panel. */
 .notebook-navigator-ios.notebook-navigator-ios-floating-toolbars .nn-navigation-pane-panel,
 .notebook-navigator-ios.notebook-navigator-ios-floating-toolbars .nn-list-pane-panel {
     position: relative;
@@ -49,13 +49,6 @@ body.is-phone .notebook-navigator-ios.notebook-navigator-ios-floating-toolbars .
 body.is-phone .notebook-navigator-ios.notebook-navigator-ios-floating-toolbars .nn-navigation-pane-scroller,
 body.is-phone .notebook-navigator-ios.notebook-navigator-ios-floating-toolbars .nn-list-pane-scroller {
     padding-bottom: var(--nn-ios-pane-bottom-overlay-height);
-}
-
-/* iOS: navigation pane calendar safe area */
-.notebook-navigator-ios .nn-navigation-pane,
-.notebook-navigator-ios .nn-list-pane {
-    /* Obsidian accounts for iOS safe areas in the view chrome. */
-    --nn-calendar-safe-area: 0px;
 }
 
 /* iOS glass toolbar */

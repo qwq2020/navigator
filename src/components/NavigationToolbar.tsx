@@ -42,16 +42,14 @@ export function NavigationToolbar({
 }: NavigationToolbarProps) {
     const settings = useSettingsState();
     const uxPreferences = useUXPreferences();
-    const { toggleShowCalendar, toggleFocusedFolderMode } = useUXPreferenceActions();
+    const { toggleFocusedFolderMode } = useUXPreferenceActions();
     const showHiddenItems = uxPreferences.showHiddenItems;
-    const isCalendarVisible = uxPreferences.showCalendar;
     const selectionState = useSelectionState();
     const navigationVisibility = settings.toolbarVisibility.navigation;
 
     // Hook providing shared navigation actions (expand/collapse, folder creation, toggle visibility)
     const { shouldCollapseItems, handleExpandCollapseAll, handleNewFolder, handleToggleShowExcludedFolders } = useNavigationActions();
     const showExpandCollapseButton = navigationVisibility.expandCollapse;
-    const showCalendarButton = navigationVisibility.calendar && settings.calendarEnabled && settings.calendarPlacement !== 'right-sidebar';
     const showHiddenItemsButton = navigationVisibility.hiddenItems;
     const showRootReorderButton = navigationVisibility.rootReorder;
     const showFocusedFolderButton = navigationVisibility.focusedFolder;
@@ -60,7 +58,6 @@ export function NavigationToolbar({
 
     const leftButtonCount = [
         showExpandCollapseButton,
-        showCalendarButton,
         showHiddenItemsButton,
         showRootReorderButton,
         showFocusedFolderButton
@@ -111,17 +108,6 @@ export function NavigationToolbar({
                 tabIndex={-1}
             >
                 <ServiceIcon iconId={resolveUXIcon(settings.interfaceIcons, 'nav-hidden-items')} />
-            </button>
-        ) : null,
-        showCalendarButton ? (
-            <button
-                key="calendar"
-                className={`${leftButtonBaseClassName}${isCalendarVisible ? ' nn-mobile-toolbar-button-active' : ''}`}
-                aria-label={isCalendarVisible ? strings.paneHeader.hideCalendar : strings.paneHeader.showCalendar}
-                onClick={toggleShowCalendar}
-                tabIndex={-1}
-            >
-                <ServiceIcon iconId={resolveUXIcon(settings.interfaceIcons, 'nav-calendar')} />
             </button>
         ) : null,
         showRootReorderButton ? (

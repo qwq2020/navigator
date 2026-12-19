@@ -48,7 +48,6 @@ export function createNavigationPaneSettingDefinitions(context: SettingsTabConte
                     strings.paneHeader.showDualPane,
                     strings.paneHeader.expandAllFolders,
                     strings.paneHeader.showExcludedItems,
-                    strings.paneHeader.showCalendar,
                     strings.paneHeader.reorderRootFolders,
                     strings.paneHeader.enableFocusedFolderMode,
                     strings.paneHeader.newFolder

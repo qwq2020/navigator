@@ -24,9 +24,6 @@ import {
     NARROW_SIDEBAR_CUSTOM_WIDTH_MAX,
     NARROW_SIDEBAR_CUSTOM_WIDTH_MIN,
     type AlphaSortOrder,
-    type CalendarLeftPlacement,
-    type CalendarPlacement,
-    type CalendarWeeksToShow,
     type FeatureImagePixelSizeSetting,
     type FeatureImageSizeSetting,
     type ListDisplayMode,
@@ -490,40 +487,6 @@ export class PluginPreferencesController {
         });
     }
 
-    public setCalendarWeeksToShow(weeks: CalendarWeeksToShow): void {
-        this.updateSettingAndMirrorToLocalStorage({
-            settingId: 'calendarWeeksToShow',
-            localStorageKey: this.options.keys.calendarWeeksToShowKey,
-            nextValue: weeks
-        });
-    }
-
-    public setCalendarPlacement(placement: CalendarPlacement): void {
-        const settings = this.options.getSettings();
-        const previousPlacement = settings.calendarPlacement;
-        if (previousPlacement === placement) {
-            return;
-        }
-
-        this.updateSettingAndMirrorToLocalStorage({
-            settingId: 'calendarPlacement',
-            localStorageKey: this.options.keys.calendarPlacementKey,
-            nextValue: placement
-        });
-
-        if (previousPlacement === 'right-sidebar' && placement === 'left-sidebar') {
-            this.setShowCalendar(true);
-        }
-    }
-
-    public setCalendarLeftPlacement(placement: CalendarLeftPlacement): void {
-        this.updateSettingAndMirrorToLocalStorage({
-            settingId: 'calendarLeftPlacement',
-            localStorageKey: this.options.keys.calendarLeftPlacementKey,
-            nextValue: placement
-        });
-    }
-
     public setDefaultListMode(mode: ListDisplayMode): void {
         this.updateSettingAndMirrorToLocalStorage({
             settingId: 'defaultListMode',
@@ -617,19 +580,6 @@ export class PluginPreferencesController {
 
     public setPinShortcuts(value: boolean): void {
         this.updateUXPreference('pinShortcuts', value);
-    }
-
-    public setShowCalendar(value: boolean): void {
-        const next = Boolean(value);
-        if (this.uxPreferences.showCalendar === next) {
-            return;
-        }
-
-        this.updateUXPreference('showCalendar', next);
-    }
-
-    public toggleShowCalendar(): void {
-        this.setShowCalendar(!this.uxPreferences.showCalendar);
     }
 
     public setFocusedFolderMode(value: boolean): void {

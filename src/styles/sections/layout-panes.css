@@ -134,11 +134,6 @@
     transition: transform var(--nn-pane-transition-duration) var(--nn-pane-transition-timing);
 }
 
-.nn-split-container.nn-single-pane .nn-single-pane-calendar {
-    grid-column: 1;
-    grid-row: 2;
-}
-
 /* Disable transitions for one-frame mode changes (dual-pane -> single-pane) */
 .nn-split-container.nn-single-pane.nn-suppress-pane-transitions .nn-navigation-pane,
 .nn-split-container.nn-single-pane.nn-suppress-pane-transitions .nn-list-pane {

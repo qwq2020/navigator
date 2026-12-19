@@ -24,7 +24,6 @@ import type { UXPreferences } from '../../types';
 const UX_PREFERENCES_DEFAULTS = {
     base: {
         searchActive: false,
-        showCalendar: false,
         showHiddenItems: false,
         pinShortcuts: true,
         focusedFolderMode: false,

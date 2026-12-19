@@ -22,11 +22,9 @@ import { migrateMomentDateFormats } from '../../settings/migrations/momentFormat
 import {
     applyExistingUserDefaults,
     applyLegacyPropertyFieldsMigration,
-    applyLegacyPeriodicNotesFolderMigration,
     applyLegacyShortcutsMigration,
     applyLegacyVisibilityMigration,
     extractLegacyPropertyFields,
-    extractLegacyPeriodicNotesFolder,
     extractLegacyRootFolderOrder,
     extractLegacyShortcuts,
     extractLegacyVisibilitySettings,
@@ -36,9 +34,6 @@ import {
 } from '../../settings/migrations/syncedSettings';
 import {
     type AlphaSortOrder,
-    type CalendarLeftPlacement,
-    type CalendarPlacement,
-    type CalendarWeeksToShow,
     type HomepageSetting,
     type ListSortOverrideValue,
     NARROW_SIDEBAR_CUSTOM_WIDTH_MAX,
@@ -49,11 +44,6 @@ import {
     type TagSortOrder,
     type VaultProfile,
     isAlphaSortOrder,
-    isCalendarMonthHeadingFormat,
-    isCalendarLeftPlacement,
-    isCalendarPeriodicNotesLocaleSource,
-    isCalendarPlacement,
-    isCalendarWeekendDays,
     isEnterKeyAction,
     isFeatureImagePixelSizeSetting,
     isFeatureImageSizeSetting,
@@ -182,7 +172,6 @@ const LEGACY_LOCAL_SYNC_MODE_SETTING_IDS = new Set<SyncModeSettingId>([
     'navIndent',
     'navItemHeight',
     'navItemHeightScaleText',
-    'calendarWeeksToShow',
     'compactItemHeight',
     'compactItemHeightScaleText',
     'uiScale'
@@ -493,8 +482,6 @@ export class PluginSettingsController {
             this.currentSettings.folderChildOrder = legacyRootFolderOrder;
         }
         delete settingsRecord['rootFolderOrder'];
-        delete settingsRecord['showCalendar'];
-        delete settingsRecord['calendarCustomPromptForTitle'];
         delete settingsRecord['saveMetadataToFrontmatter'];
         delete settingsRecord['lastAnnouncedRelease'];
         delete settingsRecord['lastShownVersion'];
@@ -585,29 +572,12 @@ export class PluginSettingsController {
             this.currentSettings.hideRecentNotes = DEFAULT_SETTINGS.hideRecentNotes;
         }
 
-        this.currentSettings.calendarEnabled = this.sanitizeBooleanSetting(
-            this.currentSettings.calendarEnabled,
-            DEFAULT_SETTINGS.calendarEnabled
-        );
-
         if (!isPropertySortSecondaryOption(this.currentSettings.propertySortSecondary)) {
             this.currentSettings.propertySortSecondary = DEFAULT_SETTINGS.propertySortSecondary;
         }
 
         if (!isManualSortNewNotePlacement(this.currentSettings.manualSortNewNotePlacement)) {
             this.currentSettings.manualSortNewNotePlacement = DEFAULT_SETTINGS.manualSortNewNotePlacement;
-        }
-
-        if (!isCalendarWeekendDays(this.currentSettings.calendarWeekendDays)) {
-            this.currentSettings.calendarWeekendDays = DEFAULT_SETTINGS.calendarWeekendDays;
-        }
-
-        if (!isCalendarMonthHeadingFormat(this.currentSettings.calendarMonthHeadingFormat)) {
-            this.currentSettings.calendarMonthHeadingFormat = DEFAULT_SETTINGS.calendarMonthHeadingFormat;
-        }
-
-        if (!isCalendarPeriodicNotesLocaleSource(this.currentSettings.calendarPeriodicNotesLocaleSource)) {
-            this.currentSettings.calendarPeriodicNotesLocaleSource = DEFAULT_SETTINGS.calendarPeriodicNotesLocaleSource;
         }
 
         if (!isFeatureImageSizeSetting(this.currentSettings.featureImageSize)) {
@@ -695,14 +665,12 @@ export class PluginSettingsController {
         const legacyVisibility = extractLegacyVisibilitySettings({ settings: this.currentSettings, storedData });
         const legacyPropertyFields = extractLegacyPropertyFields({ settings: this.currentSettings, storedData });
         const legacyShortcuts = extractLegacyShortcuts({ storedData });
-        const legacyPeriodicNotesFolder = extractLegacyPeriodicNotesFolder({ settings: this.currentSettings });
 
         // Legacy rainbow colors become themes before ensureVaultProfiles, which drops section fields it does not know,
         // and the library is normalized first because ensureVaultProfiles clears section theme ids missing from it
         const migratedNavRainbowColors = migrateLegacyNavRainbowColors(settingsRecord);
         this.currentSettings.navRainbowThemes = normalizeNavRainbowThemes(this.currentSettings.navRainbowThemes);
         ensureVaultProfiles(this.currentSettings);
-        applyLegacyPeriodicNotesFolderMigration({ settings: this.currentSettings, legacyPeriodicNotesFolder });
         applyLegacyVisibilityMigration({ settings: this.currentSettings, migration: legacyVisibility });
         applyLegacyPropertyFieldsMigration({ settings: this.currentSettings, legacyPropertyFields });
         applyLegacyShortcutsMigration({ settings: this.currentSettings, legacyShortcuts });
@@ -939,8 +907,6 @@ export class PluginSettingsController {
         delete rest.lastReleaseCheckAt;
         delete rest.latestKnownRelease;
         delete rest.searchProvider;
-        delete rest.showCalendar;
-        delete rest.calendarCustomPromptForTitle;
         delete rest.saveMetadataToFrontmatter;
         delete rest.propertyFields;
         delete rest.notePropertyType;
@@ -1028,16 +994,8 @@ export class PluginSettingsController {
         const record = value as Record<string, unknown>;
         const source = isHomepageSource(record.source) ? record.source : DEFAULT_SETTINGS.homepage.source;
         const file = normalizeOptionalVaultFilePath(typeof record.file === 'string' ? record.file : null);
-        const createMissingPeriodicNote =
-            typeof record.createMissingPeriodicNote === 'boolean'
-                ? record.createMissingPeriodicNote
-                : DEFAULT_SETTINGS.homepage.createMissingPeriodicNote;
 
-        return {
-            source,
-            file,
-            createMissingPeriodicNote
-        };
+        return { source, file };
     }
 
     private sanitizeDualPaneOrientationSetting(value: unknown) {
@@ -1075,27 +1033,6 @@ export class PluginSettingsController {
 
     private sanitizeNavItemHeightSetting(value: unknown): number {
         return this.sanitizeBoundedIntegerSetting(value, { min: 20, max: 40, fallback: DEFAULT_SETTINGS.navItemHeight });
-    }
-
-    private sanitizeCalendarPlacementSetting(value: unknown): CalendarPlacement {
-        return isCalendarPlacement(value) ? value : DEFAULT_SETTINGS.calendarPlacement;
-    }
-
-    private sanitizeCalendarLeftPlacementSetting(value: unknown): CalendarLeftPlacement {
-        return isCalendarLeftPlacement(value) ? value : DEFAULT_SETTINGS.calendarLeftPlacement;
-    }
-
-    private sanitizeCalendarWeeksToShowSetting(value: unknown): CalendarWeeksToShow {
-        const parsed = this.parseFiniteNumber(value);
-        if (parsed === null) {
-            return DEFAULT_SETTINGS.calendarWeeksToShow;
-        }
-
-        const rounded = Math.round(parsed);
-        if (rounded === 1 || rounded === 2 || rounded === 3 || rounded === 4 || rounded === 5 || rounded === 6) {
-            return rounded;
-        }
-        return DEFAULT_SETTINGS.calendarWeeksToShow;
     }
 
     private sanitizeCompactItemHeightSetting(value: unknown): number {
@@ -1242,10 +1179,7 @@ export class PluginSettingsController {
             sanitizeToolbarVisibilitySetting: value => this.sanitizeToolbarVisibilitySetting(value),
             sanitizeNavIndentSetting: value => this.sanitizeNavIndentSetting(value),
             sanitizeNavItemHeightSetting: value => this.sanitizeNavItemHeightSetting(value),
-            sanitizeCalendarWeeksToShowSetting: value => this.sanitizeCalendarWeeksToShowSetting(value),
             sanitizeDefaultListModeSetting: value => this.sanitizeDefaultListModeSetting(value),
-            sanitizeCalendarPlacementSetting: value => this.sanitizeCalendarPlacementSetting(value),
-            sanitizeCalendarLeftPlacementSetting: value => this.sanitizeCalendarLeftPlacementSetting(value),
             sanitizeCompactItemHeightSetting: value => this.sanitizeCompactItemHeightSetting(value),
             sanitizeFeatureImageSizeSetting: value => this.sanitizeFeatureImageSizeSetting(value),
             sanitizeFeatureImagePixelSizeSetting: value => this.sanitizeFeatureImagePixelSizeSetting(value),
@@ -1368,7 +1302,6 @@ export class PluginSettingsController {
         this.currentSettings.navigationSeparators = sanitizeBooleanMap(this.currentSettings.navigationSeparators);
         this.currentSettings.externalIconProviders = sanitizeBooleanMap(this.currentSettings.externalIconProviders);
         this.currentSettings.syncModes = sanitizeSettingsSyncMap(this.currentSettings.syncModes);
-        this.currentSettings.calendarMonthHighlights = sanitizeStringMap(this.currentSettings.calendarMonthHighlights);
         this.currentSettings.pinnedNotes = clonePinnedNotesRecord(this.currentSettings.pinnedNotes);
     }
 

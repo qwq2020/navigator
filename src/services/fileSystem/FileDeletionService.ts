@@ -787,7 +787,7 @@ export class FileDeletionService {
         const replacementLeaf = activeLeaf && leaves.includes(activeLeaf) ? activeLeaf : (leaves[0] ?? null);
         if (replacementLeaf) {
             try {
-                // Keep the replacement note as the workspace active file so calendar follow mode updates after delete.
+                // Keep the replacement note as the workspace active file so navigation follows the delete.
                 await replacementLeaf.openFile(replacement, { active: true });
             } catch {
                 // Ignore failures when opening a replacement file. The delete still runs.
@@ -842,7 +842,7 @@ export class FileDeletionService {
         const replacementLeaf = activeLeaf && uniqueLeaves.has(activeLeaf) ? activeLeaf : (Array.from(uniqueLeaves)[0] ?? null);
         if (replacementLeaf) {
             try {
-                // Keep the replacement note as the workspace active file so calendar follow mode updates after delete.
+                // Keep the replacement note as the workspace active file so navigation follows the delete.
                 await replacementLeaf.openFile(replacement, { active: true });
             } catch {
                 // Ignore failures when opening a replacement file. The delete still runs.

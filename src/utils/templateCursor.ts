@@ -23,7 +23,7 @@ import { executeCommand } from './typeGuards';
 
 /**
  * Cursor placements recorded when a note is created from a template. The note is created by one code path and
- * opened by another (calendar, commands, homepage, folder notes), so the placement is stored by path and applied when
+ * opened by another (commands, homepage, folder notes), so the placement is stored by path and applied when
  * the file has finished opening in an editor instead of being threaded through every creation call.
  * A `position` entry holds where the built-in renderer removed `{{cursor}}`. A `templater` entry marks a note that
  * Templater created without opening it: Templater leaves its `<% tp.file.cursor() %>` markers in the note, and only

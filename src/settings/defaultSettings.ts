@@ -31,13 +31,6 @@ import {
     type FolderTemplateMapping
 } from './types';
 import { sanitizeRecord } from '../utils/recordUtils';
-import {
-    DEFAULT_CALENDAR_CUSTOM_FILE_PATTERN,
-    DEFAULT_CALENDAR_CUSTOM_MONTH_PATTERN,
-    DEFAULT_CALENDAR_CUSTOM_QUARTER_PATTERN,
-    DEFAULT_CALENDAR_CUSTOM_WEEK_PATTERN,
-    DEFAULT_CALENDAR_CUSTOM_YEAR_PATTERN
-} from '../utils/calendarCustomNotePatterns';
 import { DEFAULT_FILE_TYPE_ICON_PRESET } from '../utils/fileTypeIconPresets';
 import { FOLDER_NOTE_NAME_PATTERN_TOKEN } from '../utils/folderNoteName';
 import { NAV_RAINBOW_DEFAULT_THEME_ID } from './navRainbowThemes';
@@ -90,7 +83,6 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
             hiddenFileTags: [],
             hiddenFileProperties: [],
             navigationBanner: null,
-            periodicNotesFolder: '',
             shortcuts: [],
             navRainbow: createDefaultNavRainbowSettings()
         }
@@ -128,8 +120,7 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
     // General tab - Homepage
     homepage: {
         source: 'none',
-        file: null,
-        createMissingPeriodicNote: true
+        file: null
     },
 
     // General tab - Dual pane
@@ -157,7 +148,6 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
         navigation: {
             toggleDualPane: true,
             expandCollapse: true,
-            calendar: true,
             hiddenItems: true,
             rootReorder: true,
             newFolder: true,
@@ -371,39 +361,6 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
     parentFolderClickRevealsFile: false,
     showParentFolderColor: false,
     showParentFolderIcon: false,
-
-    // Calendar tab - Calendar
-    calendarEnabled: true,
-    calendarPlacement: 'left-sidebar',
-    calendarConfirmBeforeCreate: true,
-    calendarShowHiddenItems: false,
-    calendarLocale: 'system-default',
-    calendarWeekendDays: 'sat-sun',
-    calendarMonthHeadingFormat: 'full',
-    calendarHighlightToday: true,
-    calendarShowFeatureImage: true,
-    calendarShowTasks: true,
-    calendarMonthHighlights: sanitizeRecord<string>(undefined),
-    calendarShowWeekNumber: false,
-    calendarShowQuarter: false,
-    calendarShowOutsideMonthDays: true,
-    calendarShowYearCalendar: true,
-    calendarLeftPlacement: 'navigation',
-    calendarWeeksToShow: 1,
-
-    // Calendar tab - Calendar integration
-    calendarIntegrationMode: 'notebook-navigator',
-    calendarPeriodicNotesLocaleSource: 'calendar',
-    calendarCustomFilePattern: DEFAULT_CALENDAR_CUSTOM_FILE_PATTERN,
-    calendarCustomWeekPattern: DEFAULT_CALENDAR_CUSTOM_WEEK_PATTERN,
-    calendarCustomMonthPattern: DEFAULT_CALENDAR_CUSTOM_MONTH_PATTERN,
-    calendarCustomQuarterPattern: DEFAULT_CALENDAR_CUSTOM_QUARTER_PATTERN,
-    calendarCustomYearPattern: DEFAULT_CALENDAR_CUSTOM_YEAR_PATTERN,
-    calendarCustomFileTemplate: null,
-    calendarCustomWeekTemplate: null,
-    calendarCustomMonthTemplate: null,
-    calendarCustomQuarterTemplate: null,
-    calendarCustomYearTemplate: null,
 
     // Search settings and hotkeys
     searchProvider: 'internal',

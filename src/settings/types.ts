@@ -66,24 +66,17 @@ export function isFeatureImagePixelSizeSetting(value: unknown): value is Feature
     return typeof value === 'string' && FEATURE_IMAGE_PIXEL_SIZE_OPTIONS.includes(value as FeatureImagePixelSizeSetting);
 }
 
-const PERIODIC_HOMEPAGE_SOURCES = ['daily-note', 'weekly-note', 'monthly-note', 'quarterly-note', 'yearly-note'] as const;
-const HOMEPAGE_SOURCES = ['none', 'file', ...PERIODIC_HOMEPAGE_SOURCES] as const;
+const HOMEPAGE_SOURCES = ['none', 'file'] as const;
 
 export type HomepageSource = (typeof HOMEPAGE_SOURCES)[number];
-export type PeriodicHomepageSource = (typeof PERIODIC_HOMEPAGE_SOURCES)[number];
 
 export function isHomepageSource(value: unknown): value is HomepageSource {
     return typeof value === 'string' && HOMEPAGE_SOURCES.includes(value as HomepageSource);
 }
 
-export function isPeriodicHomepageSource(value: unknown): value is PeriodicHomepageSource {
-    return typeof value === 'string' && PERIODIC_HOMEPAGE_SOURCES.includes(value as PeriodicHomepageSource);
-}
-
 export interface HomepageSetting {
     source: HomepageSource;
     file: string | null;
-    createMissingPeriodicNote: boolean;
 }
 
 /** Identifiers for settings that can be switched between synced and local storage. */
@@ -106,9 +99,6 @@ export const SYNC_MODE_SETTING_IDS = [
     'navIndent',
     'navItemHeight',
     'navItemHeightScaleText',
-    'calendarPlacement',
-    'calendarLeftPlacement',
-    'calendarWeeksToShow',
     'defaultListMode',
     'compactItemHeight',
     'compactItemHeightScaleText',
@@ -381,43 +371,6 @@ export function isFolderNoteOpenLocation(value: unknown): value is FolderNoteOpe
     return value === 'current-tab' || value === 'new-tab' || value === 'right-sidebar';
 }
 
-/** Number of calendar week rows shown in the navigation pane */
-export type CalendarWeeksToShow = 1 | 2 | 3 | 4 | 5 | 6;
-
-/** Where the calendar is shown in the navigator UI. */
-export type CalendarPlacement = 'left-sidebar' | 'right-sidebar';
-
-export function isCalendarPlacement(value: unknown): value is CalendarPlacement {
-    return value === 'left-sidebar' || value === 'right-sidebar';
-}
-
-/** Where the left-sidebar calendar is shown in single-pane mode. */
-export type CalendarLeftPlacement = 'navigation' | 'below';
-
-export function isCalendarLeftPlacement(value: unknown): value is CalendarLeftPlacement {
-    return value === 'navigation' || value === 'below';
-}
-
-/** Which days are highlighted as weekend days in the calendar UI. */
-export type CalendarWeekendDays = 'none' | 'sat-sun' | 'fri-sat' | 'thu-fri';
-
-export function isCalendarWeekendDays(value: unknown): value is CalendarWeekendDays {
-    return value === 'none' || value === 'sat-sun' || value === 'fri-sat' || value === 'thu-fri';
-}
-
-/** How the calendar month heading is formatted. */
-export type CalendarMonthHeadingFormat = 'full' | 'short';
-
-export function isCalendarMonthHeadingFormat(value: unknown): value is CalendarMonthHeadingFormat {
-    return value === 'full' || value === 'short';
-}
-
-/** Source used for calendar notes in the navigation pane */
-export type CalendarIntegrationMode = 'daily-notes' | 'notebook-navigator';
-
-/** Locale source used when Notebook Navigator formats periodic note paths */
-export type CalendarPeriodicNotesLocaleSource = 'calendar' | 'obsidian';
-
 /**
  * Engine that processes template files when Notebook Navigator creates notes.
  * - `automatic`: Templater when it is installed and the template contains Templater commands, otherwise the built-in engine.
@@ -511,10 +464,6 @@ export function isFolderTemplateMapping(value: unknown): value is FolderTemplate
     }
     const record = value as Record<string, unknown>;
     return typeof record.template === 'string' && typeof record.includeSubfolders === 'boolean';
-}
-
-export function isCalendarPeriodicNotesLocaleSource(value: unknown): value is CalendarPeriodicNotesLocaleSource {
-    return value === 'calendar' || value === 'obsidian';
 }
 
 /** Default display modes for list items */
@@ -684,7 +633,6 @@ export function showsCharacterCount(display: TextCountDisplay): boolean {
 export type NavigationToolbarButtonId =
     | 'toggleDualPane'
     | 'expandCollapse'
-    | 'calendar'
     | 'hiddenItems'
     | 'rootReorder'
     | 'newFolder'
@@ -720,7 +668,6 @@ export interface VaultProfile {
     hiddenFileTags: string[];
     hiddenFileProperties: string[];
     navigationBanner: string | null;
-    periodicNotesFolder: string;
     shortcuts: ShortcutEntry[];
     navRainbow: NavRainbowSettings;
 }
@@ -1002,39 +949,6 @@ export interface NotebookNavigatorSettings {
     parentFolderClickRevealsFile: boolean;
     showParentFolderColor: boolean;
     showParentFolderIcon: boolean;
-
-    // Calendar tab - Calendar
-    calendarEnabled: boolean;
-    calendarPlacement: CalendarPlacement;
-    calendarConfirmBeforeCreate: boolean;
-    calendarShowHiddenItems: boolean;
-    calendarLocale: string;
-    calendarWeekendDays: CalendarWeekendDays;
-    calendarMonthHeadingFormat: CalendarMonthHeadingFormat;
-    calendarHighlightToday: boolean;
-    calendarShowFeatureImage: boolean;
-    calendarShowTasks: boolean;
-    calendarMonthHighlights: Record<string, string>;
-    calendarShowWeekNumber: boolean;
-    calendarShowQuarter: boolean;
-    calendarShowOutsideMonthDays: boolean;
-    calendarShowYearCalendar: boolean;
-    calendarLeftPlacement: CalendarLeftPlacement;
-    calendarWeeksToShow: CalendarWeeksToShow;
-
-    // Calendar tab - Calendar integration
-    calendarIntegrationMode: CalendarIntegrationMode;
-    calendarPeriodicNotesLocaleSource: CalendarPeriodicNotesLocaleSource;
-    calendarCustomFilePattern: string;
-    calendarCustomWeekPattern: string;
-    calendarCustomMonthPattern: string;
-    calendarCustomQuarterPattern: string;
-    calendarCustomYearPattern: string;
-    calendarCustomFileTemplate: string | null;
-    calendarCustomWeekTemplate: string | null;
-    calendarCustomMonthTemplate: string | null;
-    calendarCustomQuarterTemplate: string | null;
-    calendarCustomYearTemplate: string | null;
 
     // Search settings and hotkeys
     searchProvider: SearchProvider | null;

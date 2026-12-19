@@ -21,7 +21,6 @@ import type { ShortcutEntry } from '../../types/shortcuts';
 import {
     isFolderShortcut,
     isNoteShortcut,
-    isPeriodicShortcut,
     isPropertyShortcut,
     isSearchShortcut,
     isTagShortcut
@@ -49,8 +48,7 @@ function resolveInitialValue(existingShortcut: ShortcutEntry | undefined, defaul
         isFolderShortcut(existingShortcut) ||
         isNoteShortcut(existingShortcut) ||
         isTagShortcut(existingShortcut) ||
-        isPropertyShortcut(existingShortcut) ||
-        isPeriodicShortcut(existingShortcut)
+        isPropertyShortcut(existingShortcut)
     ) {
         const alias = existingShortcut.alias;
         if (alias && alias.length > 0) {

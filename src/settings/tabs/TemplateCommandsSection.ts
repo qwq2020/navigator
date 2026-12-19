@@ -23,8 +23,7 @@ import { createTemplateCommand } from '../../services/commands/templateCommands'
 import { getIconService } from '../../services/icons';
 import type { TemplateCommand } from '../types';
 import { runAsyncAction } from '../../utils/async';
-import { normalizeCalendarCustomRootFolder } from '../../utils/calendarCustomNotePatterns';
-import { formatFolderPathForDisplay } from '../../utils/pathUtils';
+import { formatFolderPathForDisplay, normalizeTemplateFolderPath } from '../../utils/pathUtils';
 import type { SettingsTabContext } from './SettingsTabContext';
 
 /**
@@ -50,7 +49,7 @@ export function renderTemplateCommandsSetting(setting: Setting, context: Setting
             command,
             isNew,
             metadataService: plugin.metadataService,
-            templateFolder: normalizeCalendarCustomRootFolder(plugin.settings.calendarTemplateFolder),
+            templateFolder: normalizeTemplateFolderPath(plugin.settings.calendarTemplateFolder),
             onSave: async next => {
                 const commands = plugin.settings.templateCommands;
                 const index = commands.findIndex(entry => entry.id === next.id);

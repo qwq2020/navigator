@@ -20,7 +20,6 @@ import { App, TFile, TFolder } from 'obsidian';
 import { describe, expect, it, vi } from 'vitest';
 import { TemplateFileModal } from '../../src/modals/TemplateFileModal';
 import { DEFAULT_SETTINGS } from '../../src/settings/defaultSettings';
-import { createCalendarMarkdownFile, type CalendarNoteLocation } from '../../src/utils/calendarNotes';
 import {
     createFileWithOptions,
     getFolderTemplatePath,
@@ -28,7 +27,6 @@ import {
     type TemplateSettings
 } from '../../src/utils/fileCreationUtils';
 import type { FolderTemplateMapping } from '../../src/settings/types';
-import type { MomentInstance } from '../../src/utils/moment';
 import { hasPendingTemplateCursor } from '../../src/utils/templateCursor';
 import { createTestTFile } from './createTestTFile';
 
@@ -131,12 +129,7 @@ describe('template references after renames', () => {
                     placement: 'none' as const
                 }
             ],
-            folderNoteTemplate: 'Templates/Folder.md',
-            calendarCustomFileTemplate: null,
-            calendarCustomWeekTemplate: 'Templates/Week.md',
-            calendarCustomMonthTemplate: null,
-            calendarCustomQuarterTemplate: null,
-            calendarCustomYearTemplate: null
+            folderNoteTemplate: 'Templates/Folder.md'
         };
 
         expect(renameTemplateReferences(settings, 'Templates', 'Vorlagen')).toBe(true);
@@ -146,7 +139,6 @@ describe('template references after renames', () => {
         expect(settings.templateCommands[0].template).toBe('Vorlagen/Meeting.md');
         expect(settings.templateCommands[0].folder).toBe('Vorlagen/Archive');
         expect(settings.folderNoteTemplate).toBe('Vorlagen/Folder.md');
-        expect(settings.calendarCustomWeekTemplate).toBe('Vorlagen/Week.md');
 
         expect(renameTemplateReferences(settings, 'Vorlagen/Root.md', 'Vorlagen/Base.md')).toBe(true);
         expect(settings.folderTemplates['/'].template).toBe('Vorlagen/Base.md');
@@ -184,39 +176,5 @@ describe('folder templates in note creation', () => {
         expect(file).toBe(createdFile);
         expect(create).toHaveBeenCalledWith('Projects/Untitled 1.md', '# Untitled 1\n');
         expect(hasPendingTemplateCursor(createdFile.path)).toBe(false);
-    });
-
-    it('prefers a configured calendar template over the folder template even when its file is missing', async () => {
-        const app = new App();
-        const vault = getTestVault(app);
-        const root = createFolder('/', null);
-        const templateFile = createTestTFile('Templates/Root.md');
-        const createdFile = createTestTFile('2026-06-06.md');
-        const createNewMarkdownFile = vi.fn(async () => createdFile);
-        const create = vi.fn(async () => createdFile);
-
-        vault.registerFile(templateFile);
-        app.fileManager.createNewMarkdownFile = createNewMarkdownFile;
-        vault.create = create;
-        app.vault.cachedRead = vi.fn(async () => '# {{title}}');
-        app.vault.getRoot = () => root;
-
-        const target: CalendarNoteLocation = {
-            folderPath: '/',
-            fileName: '2026-06-06.md',
-            filePath: '2026-06-06.md',
-            formattedFilePattern: '2026-06-06',
-            filePattern: 'YYYY-MM-DD',
-            date: { clone: () => ({ startOf: () => ({}) }) } as unknown as MomentInstance
-        };
-        const settings = createSettings({ '/': { template: templateFile.path, includeSubfolders: true } });
-
-        const withMissingExplicit = await createCalendarMarkdownFile(app, 'day', target, 'Templates/Missing.md', settings);
-        expect(withMissingExplicit).toBe(createdFile);
-        expect(create).not.toHaveBeenCalled();
-
-        const withFolderTemplate = await createCalendarMarkdownFile(app, 'day', target, null, settings);
-        expect(withFolderTemplate).toBe(createdFile);
-        expect(create).toHaveBeenCalledWith('2026-06-06.md', '# 2026-06-06');
     });
 });

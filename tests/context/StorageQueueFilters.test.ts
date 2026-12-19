@@ -322,8 +322,7 @@ describe('Storage queue filters', () => {
             showFilePreview: false,
             showFeatureImage: false,
             showTooltips: false,
-            textCountDisplay: 'none',
-            calendarEnabled: true
+            textCountDisplay: 'none'
         };
 
         const types: ContentProviderType[] = ['markdownPipeline'];
@@ -360,8 +359,7 @@ describe('Storage queue filters', () => {
             showFilePreview: false,
             showFeatureImage: false,
             showTooltips: false,
-            textCountDisplay: 'none',
-            calendarEnabled: true
+            textCountDisplay: 'none'
         };
 
         const types: ContentProviderType[] = ['markdownPipeline'];
@@ -398,8 +396,7 @@ describe('Storage queue filters', () => {
             showFilePreview: false,
             showFeatureImage: false,
             showTooltips: false,
-            textCountDisplay: 'none',
-            calendarEnabled: true
+            textCountDisplay: 'none'
         };
 
         const types: ContentProviderType[] = ['markdownPipeline'];
@@ -436,8 +433,7 @@ describe('Storage queue filters', () => {
             showFilePreview: false,
             showFeatureImage: false,
             showTooltips: false,
-            textCountDisplay: 'none',
-            calendarEnabled: true
+            textCountDisplay: 'none'
         };
 
         const types: ContentProviderType[] = ['markdownPipeline'];

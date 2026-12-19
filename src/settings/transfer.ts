@@ -32,8 +32,6 @@ const NON_TRANSFERABLE_SETTING_KEYS = new Set([
     'lastReleaseCheckAt',
     'latestKnownRelease',
     'searchProvider',
-    'showCalendar',
-    'calendarCustomPromptForTitle',
     'saveMetadataToFrontmatter',
     'propertyFields'
 ]);

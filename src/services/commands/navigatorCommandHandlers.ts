@@ -19,34 +19,10 @@
 import { FileView, Platform, TFile, TFolder, View, type WorkspaceLeaf } from 'obsidian';
 import type NotebookNavigatorPlugin from '../../main';
 import { strings } from '../../i18n';
-import {
-    createDailyNote,
-    getDailyNoteFile,
-    getDailyNoteFilename,
-    getDailyNoteSettings as getCoreDailyNoteSettings
-} from '../../utils/dailyNotes';
-import {
-    buildCustomCalendarFilePathForPattern,
-    buildCustomCalendarMomentPattern,
-    createCalendarMarkdownFile,
-    getCalendarNoteConfig,
-    getCalendarTemplatePath,
-    resolveCalendarCustomNotePathDate,
-    type CalendarNoteKind
-} from '../../utils/calendarNotes';
 import { getFolderNote, getFolderNoteDetectionSettings, isFolderNote, isSupportedFolderNoteExtension } from '../../utils/folderNoteLookup';
 import { createFrontmatterPropertyExclusionMatcher, isFolderInExcludedFolder, shouldExcludeFileWithMatcher } from '../../utils/fileFilters';
 import { getEffectiveFrontmatterExclusions } from '../../utils/exclusionUtils';
 import { runAsyncAction } from '../../utils/async';
-import { getMomentApi, resolveDailyNoteLocale, type MomentInstance } from '../../utils/moment';
-import {
-    createPeriodicNotePathParser,
-    getOrCreateCurrentPeriodicNote,
-    getPeriodicNoteLocaleContext,
-    isPeriodicNoteKindEnabled,
-    PERIODIC_NOTE_KINDS,
-    type PeriodicNoteLocaleContext
-} from '../../components/calendar/calendarNoteResolution';
 import type { NotebookNavigatorView } from '../../view/NotebookNavigatorView';
 import { isNotebookNavigatorView } from '../../view/viewGuards';
 import { getActiveHiddenFolders, getActiveVaultProfile } from '../../utils/vaultProfiles';
@@ -62,7 +38,7 @@ import {
     type VisibilityPreferences
 } from '../../types';
 import { normalizeTagPath } from '../../utils/tagUtils';
-import { getShortcutKey, isNoteShortcut, isPeriodicShortcut, type ShortcutEntry } from '../../types/shortcuts';
+import { getShortcutKey, isNoteShortcut, type ShortcutEntry } from '../../types/shortcuts';
 import { getLeafSplitLocation } from '../../utils/workspaceSplit';
 import { openFileInContext } from '../../utils/openFileInContext';
 import { applyPendingTemplateCursor } from '../../utils/templateCursor';
@@ -638,213 +614,6 @@ async function openFileInActiveLeaf(plugin: NotebookNavigatorPlugin, file: TFile
     await openFile(getLeaf());
 }
 
-async function createAndOpenCustomCalendarNote(plugin: NotebookNavigatorPlugin, kind: CalendarNoteKind, date: MomentInstance) {
-    const config = getCalendarNoteConfig(kind, plugin.settings);
-    const settings = { calendarCustomRootFolder: getActiveVaultProfile(plugin.settings).periodicNotesFolder };
-    const templatePath = getCalendarTemplatePath(kind, plugin.settings);
-
-    const target = buildCustomCalendarFilePathForPattern(date, settings, config.calendarCustomFilePattern, config.fallbackPattern);
-
-    const existing = plugin.app.vault.getAbstractFileByPath(target.filePath);
-    if (existing instanceof TFile) {
-        await openFileInActiveLeaf(plugin, existing);
-        return;
-    }
-
-    let created: TFile | null;
-    try {
-        created = await createCalendarMarkdownFile(plugin.app, kind, target, templatePath, plugin.settings);
-    } catch (error) {
-        console.error('Failed to create calendar note', error);
-        showNotice(strings.common.unknownError, { variant: 'warning' });
-        return;
-    }
-    if (!created) {
-        return;
-    }
-
-    await openFileInActiveLeaf(plugin, created);
-}
-
-async function openCalendarNoteForToday(plugin: NotebookNavigatorPlugin, kind: CalendarNoteKind): Promise<void> {
-    const momentApi = getMomentApi();
-    if (!momentApi) {
-        showNotice(strings.common.unknownError, { variant: 'warning' });
-        return;
-    }
-
-    await openCalendarNote(plugin, kind, momentApi().startOf('day'));
-}
-
-/**
- * Opens the calendar note of `kind` that covers `date`. A missing note is created, after a confirmation dialog when
- * the calendar setting to confirm before creating notes is on.
- */
-async function openCalendarNote(plugin: NotebookNavigatorPlugin, kind: CalendarNoteKind, date: MomentInstance): Promise<void> {
-    const localeContext = getPeriodicNoteLocaleContext(plugin.settings);
-    if (!localeContext) {
-        showNotice(strings.common.unknownError, { variant: 'warning' });
-        return;
-    }
-    const { momentApi, periodicNotesLocale } = localeContext;
-
-    if (kind === 'day' && plugin.settings.calendarIntegrationMode === 'daily-notes') {
-        const dailyNoteSettings = getCoreDailyNoteSettings(plugin.app);
-        if (!dailyNoteSettings) {
-            showNotice(strings.navigationCalendar.dailyNotesNotEnabled, { variant: 'warning' });
-            return;
-        }
-
-        const dailyNoteDate = date.clone().locale(resolveDailyNoteLocale(momentApi));
-        const file = getDailyNoteFile(plugin.app, dailyNoteDate, dailyNoteSettings);
-        if (!file) {
-            const filename = getDailyNoteFilename(dailyNoteDate, dailyNoteSettings);
-
-            const createFile = async () => {
-                const created = await createDailyNote(plugin.app, dailyNoteDate, dailyNoteSettings, plugin.settings);
-                if (!created) {
-                    return;
-                }
-                await openFileInActiveLeaf(plugin, created);
-            };
-
-            if (plugin.settings.calendarConfirmBeforeCreate) {
-                new ConfirmModal(
-                    plugin.app,
-                    strings.navigationCalendar.createDailyNote.title,
-                    strings.navigationCalendar.createDailyNote.message.replace('{filename}', filename),
-                    () => {
-                        runAsyncAction(createFile);
-                    },
-                    strings.navigationCalendar.createDailyNote.confirmButton,
-                    { confirmButtonClass: 'mod-cta' }
-                ).open();
-                return;
-            }
-
-            await createFile();
-            return;
-        }
-
-        await openFileInActiveLeaf(plugin, file);
-        return;
-    }
-
-    const config = getCalendarNoteConfig(kind, plugin.settings);
-    const momentPattern = buildCustomCalendarMomentPattern(config.calendarCustomFilePattern, config.fallbackPattern);
-    if (!config.isPatternValid(momentPattern, momentApi)) {
-        showNotice(config.parsingErrorText, { variant: 'warning' });
-        return;
-    }
-
-    const dateForPath = resolveCalendarCustomNotePathDate(kind, date, momentPattern, periodicNotesLocale, periodicNotesLocale);
-
-    const settings = { calendarCustomRootFolder: getActiveVaultProfile(plugin.settings).periodicNotesFolder };
-    const expected = buildCustomCalendarFilePathForPattern(dateForPath, settings, config.calendarCustomFilePattern, config.fallbackPattern);
-    const fileEntry = plugin.app.vault.getAbstractFileByPath(expected.filePath);
-    const file = fileEntry instanceof TFile ? fileEntry : null;
-    if (!file) {
-        const createFile = () => runAsyncAction(() => createAndOpenCustomCalendarNote(plugin, kind, dateForPath));
-
-        if (plugin.settings.calendarConfirmBeforeCreate) {
-            new ConfirmModal(
-                plugin.app,
-                strings.paneHeader.newNote,
-                strings.navigationCalendar.createDailyNote.message.replace('{filename}', expected.filePath),
-                createFile,
-                strings.navigationCalendar.createDailyNote.confirmButton,
-                { confirmButtonClass: 'mod-cta' }
-            ).open();
-            return;
-        }
-
-        createFile();
-        return;
-    }
-
-    await openFileInActiveLeaf(plugin, file);
-}
-
-/** The active file as a periodic note. */
-interface ActivePeriodicNote {
-    kind: CalendarNoteKind;
-    /** Start of the period the note covers. */
-    date: MomentInstance;
-    localeContext: PeriodicNoteLocaleContext;
-}
-
-/**
- * Returns the active file as a periodic note, or null when it is not one. Kinds are tried from day to year, the order
- * the calendar uses when it marks the active note, so a path that matches two patterns resolves the same way in both.
- */
-function getActivePeriodicNote(plugin: NotebookNavigatorPlugin): ActivePeriodicNote | null {
-    const activeFile = plugin.app.workspace.getActiveFile();
-    if (!activeFile || activeFile.extension !== 'md') {
-        return null;
-    }
-
-    const localeContext = getPeriodicNoteLocaleContext(plugin.settings);
-    if (!localeContext) {
-        return null;
-    }
-
-    for (const kind of PERIODIC_NOTE_KINDS) {
-        const parsePath = createPeriodicNotePathParser(plugin.app, plugin.settings, kind, localeContext);
-        if (!parsePath) {
-            continue;
-        }
-
-        const date = parsePath(activeFile.path);
-        if (date) {
-            return { kind, date, localeContext };
-        }
-    }
-
-    return null;
-}
-
-/**
- * Check callback of `Open next periodic note` and `Open previous periodic note`. Opens the note of the next or previous
- * period, creating it when missing.
- */
-function checkAdjacentPeriodicNoteCommand(plugin: NotebookNavigatorPlugin, direction: 1 | -1, checking: boolean): boolean {
-    const activeNote = getActivePeriodicNote(plugin);
-    if (!activeNote) {
-        return false;
-    }
-
-    if (!checking) {
-        // Each kind name is also a Moment unit, so the period start moves by exactly one day, week, month, quarter or year.
-        const date = activeNote.date.clone().add(direction, activeNote.kind);
-        runAsyncAction(() => openCalendarNote(plugin, activeNote.kind, date));
-    }
-    return true;
-}
-
-/**
- * Check callback of `Open parent periodic note`. Opens the note of the next longer period that has notes, skipping kinds
- * without a pattern, so a daily note opens its monthly note when weekly notes are off. A week that spans two months
- * belongs to the month of its first day.
- */
-function checkParentPeriodicNoteCommand(plugin: NotebookNavigatorPlugin, checking: boolean): boolean {
-    const activeNote = getActivePeriodicNote(plugin);
-    if (!activeNote) {
-        return false;
-    }
-
-    const parentKind = PERIODIC_NOTE_KINDS.slice(PERIODIC_NOTE_KINDS.indexOf(activeNote.kind) + 1).find(
-        kind => createPeriodicNotePathParser(plugin.app, plugin.settings, kind, activeNote.localeContext) !== null
-    );
-    if (!parentKind) {
-        return false;
-    }
-
-    if (!checking) {
-        runAsyncAction(() => openCalendarNote(plugin, parentKind, activeNote.date));
-    }
-    return true;
-}
-
 /**
  * Registers all navigator commands with the plugin
  */
@@ -1098,22 +867,6 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         }
     });
 
-    // Command to toggle showing the calendar overlay in the navigation pane
-    plugin.addCommand({
-        id: 'toggle-calendar',
-        name: strings.commands.toggleCalendar,
-        callback: () => {
-            runAsyncAction(async () => {
-                if (!plugin.settings.calendarEnabled) {
-                    return;
-                }
-
-                await plugin.activateView();
-                plugin.toggleShowCalendar();
-            });
-        }
-    });
-
     // Command to focus the navigation tree on the active file's top-level folder
     plugin.addCommand({
         id: 'toggle-focused-folder',
@@ -1124,64 +877,6 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
                 plugin.toggleFocusedFolderMode();
             });
         }
-    });
-
-    plugin.addCommand({
-        id: 'open-daily-note',
-        name: strings.commands.openDailyNote,
-        callback: () => {
-            runAsyncAction(() => openCalendarNoteForToday(plugin, 'day'));
-        }
-    });
-
-    plugin.addCommand({
-        id: 'open-weekly-note',
-        name: strings.commands.openWeeklyNote,
-        callback: () => {
-            runAsyncAction(() => openCalendarNoteForToday(plugin, 'week'));
-        }
-    });
-
-    plugin.addCommand({
-        id: 'open-monthly-note',
-        name: strings.commands.openMonthlyNote,
-        callback: () => {
-            runAsyncAction(() => openCalendarNoteForToday(plugin, 'month'));
-        }
-    });
-
-    plugin.addCommand({
-        id: 'open-quarterly-note',
-        name: strings.commands.openQuarterlyNote,
-        callback: () => {
-            runAsyncAction(() => openCalendarNoteForToday(plugin, 'quarter'));
-        }
-    });
-
-    plugin.addCommand({
-        id: 'open-yearly-note',
-        name: strings.commands.openYearlyNote,
-        callback: () => {
-            runAsyncAction(() => openCalendarNoteForToday(plugin, 'year'));
-        }
-    });
-
-    plugin.addCommand({
-        id: 'open-next-periodic-note',
-        name: strings.commands.openNextPeriodicNote,
-        checkCallback: (checking: boolean) => checkAdjacentPeriodicNoteCommand(plugin, 1, checking)
-    });
-
-    plugin.addCommand({
-        id: 'open-previous-periodic-note',
-        name: strings.commands.openPreviousPeriodicNote,
-        checkCallback: (checking: boolean) => checkAdjacentPeriodicNoteCommand(plugin, -1, checking)
-    });
-
-    plugin.addCommand({
-        id: 'open-parent-periodic-note',
-        name: strings.commands.openParentPeriodicNote,
-        checkCallback: (checking: boolean) => checkParentPeriodicNoteCommand(plugin, checking)
     });
 
     // Command to select the active vault profile via modal picker
@@ -1771,24 +1466,10 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
     });
 
     /**
-     * Opens a note or periodic shortcut in the editor without opening or showing the navigator, creating today's
-     * periodic note when it does not exist. Returns false for other shortcut types, for a missing note and for a
-     * periodic kind the calendar has no notes of, so the caller runs the shortcut through the navigator instead.
+     * Opens a note shortcut in the editor without opening or showing the navigator. Returns false for other shortcut
+     * types or a missing note, so the caller runs the shortcut through the navigator instead.
      */
     async function openNoteShortcut(plugin: NotebookNavigatorPlugin, shortcut: ShortcutEntry): Promise<boolean> {
-        if (isPeriodicShortcut(shortcut)) {
-            if (!isPeriodicNoteKindEnabled(plugin.settings, shortcut.kind)) {
-                return false;
-            }
-
-            const note = await getOrCreateCurrentPeriodicNote(plugin.app, plugin.settings, shortcut.kind);
-            if (note) {
-                getNavigatorViewIfMounted(plugin)?.selectNoteShortcut(note, getShortcutKey(shortcut));
-                await openFileInActiveLeaf(plugin, note);
-            }
-            return true;
-        }
-
         if (!isNoteShortcut(shortcut)) {
             return false;
         }

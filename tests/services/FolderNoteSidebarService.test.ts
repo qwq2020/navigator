@@ -21,7 +21,7 @@ import { App, FileView, Platform, TFolder, type WorkspaceLeaf } from 'obsidian';
 import type NotebookNavigatorPlugin from '../../src/main';
 import type { CommandQueueService } from '../../src/services/CommandQueueService';
 import { FolderNoteSidebarService } from '../../src/services/workspace/FolderNoteSidebarService';
-import { NOTEBOOK_NAVIGATOR_CALENDAR_VIEW, NOTEBOOK_NAVIGATOR_FOLDER_NOTE_SIDEBAR_VIEW } from '../../src/types';
+import { NOTEBOOK_NAVIGATOR_FOLDER_NOTE_SIDEBAR_VIEW } from '../../src/types';
 import { createTestTFile } from '../utils/createTestTFile';
 
 interface MutableFolderNoteSidebarService {
@@ -101,7 +101,7 @@ function createFileView(file: ReturnType<typeof createTestTFile>): FileView {
 describe('FolderNoteSidebarService', () => {
     it('creates a new companion leaf when the remembered right sidebar leaf was repurposed', async () => {
         const rightSplit = {};
-        const staleCalendarLeaf = createRightSidebarLeaf({ type: NOTEBOOK_NAVIGATOR_CALENDAR_VIEW, state: {} }, rightSplit);
+        const staleLeaf = createRightSidebarLeaf({ type: 'search', state: {} }, rightSplit);
         const newFolderNoteLeaf = createRightSidebarLeaf({ type: 'empty', state: {} }, rightSplit);
         const folderNote = createTestTFile('Projects/index.md');
         const getRightLeaf = vi.fn((split: boolean) => (split ? newFolderNoteLeaf.leaf : null));
@@ -112,7 +112,7 @@ describe('FolderNoteSidebarService', () => {
             activeLeaf: null,
             getRightLeaf,
             iterateAllLeaves: vi.fn((callback: (leaf: WorkspaceLeaf) => void) => {
-                callback(staleCalendarLeaf.leaf);
+                callback(staleLeaf.leaf);
             }),
             revealLeaf: vi.fn().mockResolvedValue(undefined),
             setActiveLeaf: vi.fn()
@@ -129,12 +129,12 @@ describe('FolderNoteSidebarService', () => {
         } as unknown as NotebookNavigatorPlugin;
         const service = new FolderNoteSidebarService(plugin);
         const mutableService = service as unknown as MutableFolderNoteSidebarService;
-        mutableService.companionLeaf = staleCalendarLeaf.leaf;
+        mutableService.companionLeaf = staleLeaf.leaf;
         mutableService.currentFolderNotePath = folderNote.path;
 
         await service.openFolderNote(folderNote);
 
-        expect(staleCalendarLeaf.openFile).not.toHaveBeenCalled();
+        expect(staleLeaf.openFile).not.toHaveBeenCalled();
         expect(getRightLeaf).toHaveBeenCalledWith(true);
         expect(newFolderNoteLeaf.openFile).toHaveBeenCalledWith(folderNote, { active: false });
         expect(workspace.revealLeaf).toHaveBeenCalledWith(newFolderNoteLeaf.leaf);

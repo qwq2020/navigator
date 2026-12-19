@@ -31,7 +31,6 @@ import {
 import { isSearchShortcut, type ShortcutEntry } from '../types/shortcuts';
 import { getLanguageCode, strings } from '../i18n';
 import { LANGUAGE_METADATA } from '../i18n/localeMetadata';
-import { normalizeCalendarCustomRootFolder } from './calendarCustomNotePatterns';
 import { FILE_VISIBILITY, type FileVisibility } from './fileTypeUtils';
 import { showNotice } from './noticeUtils';
 import { stripTrailingSlash } from './pathUtils';
@@ -65,7 +64,6 @@ interface VaultProfileInitOptions {
     hiddenFileTags?: string[];
     fileVisibility?: FileVisibility;
     navigationBanner?: string | null;
-    periodicNotesFolder?: string;
     propertyKeys?: VaultProfilePropertyKey[];
     shortcuts?: ShortcutEntry[];
     navRainbow?: NavRainbowSettings;
@@ -543,7 +541,10 @@ export const cloneShortcuts = (shortcuts: ShortcutEntry[] | undefined): Shortcut
     if (!Array.isArray(shortcuts)) {
         return [];
     }
-    return shortcuts.map(shortcut => {
+    return shortcuts
+        // Periodic shortcuts belonged to the removed calendar feature.
+        .filter(shortcut => (shortcut as { type?: unknown }).type !== 'periodic')
+        .map(shortcut => {
         if (!isSearchShortcut(shortcut) || !shortcut.startTarget) {
             return { ...shortcut };
         }
@@ -619,9 +620,6 @@ export function createVaultProfile(name: string, options: VaultProfileInitOption
         hiddenFileProperties: clonePatterns(options.hiddenFileProperties),
         navigationBanner:
             typeof options.navigationBanner === 'string' && options.navigationBanner.length > 0 ? options.navigationBanner : null,
-        periodicNotesFolder: normalizeCalendarCustomRootFolder(
-            typeof options.periodicNotesFolder === 'string' ? options.periodicNotesFolder : ''
-        ),
         propertyKeys: clonePropertyKeys(options.propertyKeys),
         shortcuts: cloneShortcuts(options.shortcuts),
         navRainbow: normalizeNavRainbowSettings(options.navRainbow)
@@ -646,7 +644,6 @@ function createVaultProfileFromTemplate(name: string, template: VaultProfileTemp
         hiddenFileTags: source?.hiddenFileTags,
         fileVisibility: source?.fileVisibility ?? template.fallbackFileVisibility,
         navigationBanner: source?.navigationBanner,
-        periodicNotesFolder: source?.periodicNotesFolder,
         propertyKeys: source?.propertyKeys,
         shortcuts: source?.shortcuts,
         navRainbow: source?.navRainbow
@@ -851,9 +848,6 @@ export function ensureVaultProfiles(settings: NotebookNavigatorSettings): void {
         profile.hiddenFileProperties = clonePatterns(profile.hiddenFileProperties);
         profile.navigationBanner =
             typeof profile.navigationBanner === 'string' && profile.navigationBanner.length > 0 ? profile.navigationBanner : null;
-        const profileRecordPeriodicNotesFolder =
-            profileRecord && typeof profileRecord['periodicNotesFolder'] === 'string' ? profileRecord['periodicNotesFolder'] : null;
-        profile.periodicNotesFolder = normalizeCalendarCustomRootFolder(profileRecordPeriodicNotesFolder ?? '');
         profile.propertyKeys = clonePropertyKeys(profile.propertyKeys);
         profile.shortcuts = cloneShortcuts(profile.shortcuts);
         profile.navRainbow = normalizeNavRainbowSettings(profile.navRainbow, isThemeAvailable);

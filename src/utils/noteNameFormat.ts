@@ -17,12 +17,11 @@
  */
 
 import type { App, TFile } from 'obsidian';
-import { createPeriodicNotePathParser, getPeriodicNoteLocaleContext } from '../components/calendar/calendarNoteResolution';
 import type { NotebookNavigatorSettings } from '../settings/types';
-import { getDailyNoteSettings as getCoreDailyNoteSettings } from './dailyNotes';
+import { createDailyNoteDatePathParser, getDailyNoteSettings as getCoreDailyNoteSettings } from './dailyNotes';
 import { DateUtils } from './dateUtils';
 import { getFileNameWithoutExtension } from './fileNameUtils';
-import { getActiveVaultProfile } from './vaultProfiles';
+import { getMomentApi, resolveDailyNoteLocale } from './moment';
 
 const DEFAULT_NOTE_NAME_FORMAT = '{{name}}';
 
@@ -46,7 +45,7 @@ interface CalendarDay {
     day: number;
 }
 
-/** Daily note dates by path, valid while the calendar settings that locate daily notes match `sourceKey`. */
+/** Daily note dates by path, valid while the core Daily Notes settings that locate daily notes match `sourceKey`. */
 interface DailyNoteDateCache {
     sourceKey: string;
     parsePath: ((filePath: string) => CalendarDay | null) | null;
@@ -96,28 +95,20 @@ function parseNoteNameFormat(format: string): ParsedNoteNameFormat {
  * Identifies the settings that decide which paths are daily notes. The Daily Notes core plugin settings are read on each
  * call because they change outside this plugin's settings.
  */
-function getDailyNoteSourceKey(app: App, settings: NotebookNavigatorSettings): string {
-    if (settings.calendarIntegrationMode === 'daily-notes') {
-        const coreSettings = getCoreDailyNoteSettings(app);
-        return coreSettings ? ['daily-notes', coreSettings.folder, coreSettings.format].join('\n') : 'daily-notes';
-    }
-
-    return [
-        'notebook-navigator',
-        settings.calendarCustomFilePattern,
-        getActiveVaultProfile(settings).periodicNotesFolder,
-        settings.calendarLocale,
-        settings.calendarPeriodicNotesLocaleSource
-    ].join('\n');
+function getDailyNoteSourceKey(app: App): string {
+    const coreSettings = getCoreDailyNoteSettings(app);
+    const locale = resolveDailyNoteLocale(getMomentApi());
+    return coreSettings ? ['daily-notes', coreSettings.folder, coreSettings.format, locale].join('\n') : `none\n${locale}`;
 }
 
 /** Returns the day of the daily note at `filePath`, or null when the path is not a daily note. */
-function getDailyNoteDay(app: App, settings: NotebookNavigatorSettings, filePath: string): CalendarDay | null {
-    const sourceKey = getDailyNoteSourceKey(app, settings);
+function getDailyNoteDay(app: App, filePath: string): CalendarDay | null {
+    const sourceKey = getDailyNoteSourceKey(app);
     let cache = dailyNoteDateCache;
     if (cache?.sourceKey !== sourceKey) {
-        const localeContext = getPeriodicNoteLocaleContext(settings);
-        const parseDate = localeContext ? createPeriodicNotePathParser(app, settings, 'day', localeContext) : null;
+        const coreSettings = getCoreDailyNoteSettings(app);
+        const momentApi = getMomentApi();
+        const parseDate = coreSettings && momentApi ? createDailyNoteDatePathParser(coreSettings, momentApi, resolveDailyNoteLocale(momentApi)) : null;
         cache = {
             sourceKey,
             parsePath: parseDate
@@ -165,7 +156,7 @@ export function getNoteDisplayName(
     }
 
     const { parts, usesDate } = parseNoteNameFormat(format);
-    const dailyNoteDay = usesDate ? getDailyNoteDay(app, settings, file.path) : null;
+    const dailyNoteDay = usesDate ? getDailyNoteDay(app, file.path) : null;
     if (usesDate && !dailyNoteDay) {
         return frontmatterName;
     }

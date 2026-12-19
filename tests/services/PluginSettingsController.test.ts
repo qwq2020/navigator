@@ -983,24 +983,21 @@ describe('PluginSettingsController.saveSettings', () => {
 
         settings.syncModes.homepage = 'local';
         settings.homepage = {
-            source: 'daily-note',
-            file: null,
-            createMissingPeriodicNote: true
+            source: 'file',
+            file: 'new-note.md'
         };
 
         mockLocalStorageStore.set(STORAGE_KEYS.homepageKey, {
             source: 'file',
-            file: 'old-note.md',
-            createMissingPeriodicNote: false
+            file: 'old-note.md'
         });
 
         controller.settings = settings;
         await controller.saveSettings();
 
         expect(mockLocalStorageStore.get(STORAGE_KEYS.homepageKey)).toEqual({
-            source: 'daily-note',
-            file: null,
-            createMissingPeriodicNote: true
+            source: 'file',
+            file: 'new-note.md'
         });
         expect(storedData?.['homepage']).toBeUndefined();
 
@@ -1014,9 +1011,8 @@ describe('PluginSettingsController.saveSettings', () => {
         await reloadedController.loadSettings();
 
         expect(reloadedController.settings.homepage).toEqual({
-            source: 'daily-note',
-            file: null,
-            createMissingPeriodicNote: true
+            source: 'file',
+            file: 'new-note.md'
         });
     });
 

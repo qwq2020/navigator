@@ -20,9 +20,6 @@ import { Platform } from 'obsidian';
 
 import {
     migrateUIScales,
-    resolveCalendarPlacement,
-    resolveCalendarLeftPlacement,
-    resolveCalendarWeeksToShow,
     resolveCompactItemHeight,
     resolveCompactItemHeightScaleText,
     resolveDefaultListMode,
@@ -76,9 +73,6 @@ interface CreateSyncModeRegistryParams {
     sanitizeToolbarVisibilitySetting: (value: unknown) => NotebookNavigatorSettings['toolbarVisibility'];
     sanitizeNavIndentSetting: (value: unknown) => number;
     sanitizeNavItemHeightSetting: (value: unknown) => number;
-    sanitizeCalendarPlacementSetting: (value: unknown) => NotebookNavigatorSettings['calendarPlacement'];
-    sanitizeCalendarLeftPlacementSetting: (value: unknown) => NotebookNavigatorSettings['calendarLeftPlacement'];
-    sanitizeCalendarWeeksToShowSetting: (value: unknown) => NotebookNavigatorSettings['calendarWeeksToShow'];
     sanitizeDefaultListModeSetting: (value: unknown) => NotebookNavigatorSettings['defaultListMode'];
     sanitizeCompactItemHeightSetting: (value: unknown) => number;
     sanitizeFeatureImageSizeSetting: (value: unknown) => NotebookNavigatorSettings['featureImageSize'];
@@ -257,15 +251,13 @@ export function createSyncModeRegistry(params: CreateSyncModeRegistryParams): Sy
         if (useMobileHomepage) {
             return {
                 source: Platform.isMobile ? (resolvedMobileHomepage ? 'file' : 'none') : homepage ? 'file' : 'none',
-                file: Platform.isMobile ? resolvedMobileHomepage : homepage,
-                createMissingPeriodicNote: params.defaultSettings.homepage.createMissingPeriodicNote
+                file: Platform.isMobile ? resolvedMobileHomepage : homepage
             };
         }
 
         return {
             source: homepage ? 'file' : 'none',
-            file: homepage,
-            createMissingPeriodicNote: params.defaultSettings.homepage.createMissingPeriodicNote
+            file: homepage
         };
     };
 
@@ -504,30 +496,6 @@ export function createSyncModeRegistry(params: CreateSyncModeRegistryParams): Sy
                 resolveNavItemHeightScaleText({ storedData, keys: params.keys, defaultSettings: params.defaultSettings }),
             sanitizeSynced: () =>
                 params.sanitizeBooleanSetting(params.getSettings().navItemHeightScaleText, params.defaultSettings.navItemHeightScaleText)
-        }),
-        calendarPlacement: createResolvedLocalStorageSettingEntry({
-            settingId: 'calendarPlacement',
-            loadPhase: 'preProfiles',
-            localStorageKey: params.keys.calendarPlacementKey,
-            resolveDeviceLocal: storedData =>
-                resolveCalendarPlacement({ storedData, keys: params.keys, defaultSettings: params.defaultSettings }),
-            sanitizeSynced: () => params.sanitizeCalendarPlacementSetting(params.getSettings().calendarPlacement)
-        }),
-        calendarLeftPlacement: createResolvedLocalStorageSettingEntry({
-            settingId: 'calendarLeftPlacement',
-            loadPhase: 'preProfiles',
-            localStorageKey: params.keys.calendarLeftPlacementKey,
-            resolveDeviceLocal: storedData =>
-                resolveCalendarLeftPlacement({ storedData, keys: params.keys, defaultSettings: params.defaultSettings }),
-            sanitizeSynced: () => params.sanitizeCalendarLeftPlacementSetting(params.getSettings().calendarLeftPlacement)
-        }),
-        calendarWeeksToShow: createResolvedLocalStorageSettingEntry({
-            settingId: 'calendarWeeksToShow',
-            loadPhase: 'preProfiles',
-            localStorageKey: params.keys.calendarWeeksToShowKey,
-            resolveDeviceLocal: storedData =>
-                resolveCalendarWeeksToShow({ storedData, keys: params.keys, defaultSettings: params.defaultSettings }),
-            sanitizeSynced: () => params.sanitizeCalendarWeeksToShowSetting(params.getSettings().calendarWeeksToShow)
         }),
         defaultListMode: createResolvedLocalStorageSettingEntry({
             settingId: 'defaultListMode',

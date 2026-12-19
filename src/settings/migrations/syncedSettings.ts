@@ -36,7 +36,6 @@ import {
     normalizeAppearanceGroupBy,
     normalizeListNoteGroupingOption
 } from '../types';
-import { normalizeCalendarCustomRootFolder } from '../../utils/calendarCustomNotePatterns';
 import { normalizeFolderNoteNamePattern } from '../../utils/folderNoteName';
 import { normalizeOptionalVaultFilePath } from '../../utils/pathUtils';
 import { normalizeCommaSeparatedList } from '../../utils/commaSeparatedListUtils';
@@ -182,8 +181,7 @@ export function migrateLegacySyncedSettings(params: {
     if (!hasStructuredHomepage) {
         settings.homepage = {
             source: legacyHomepage ? 'file' : 'none',
-            file: legacyHomepage,
-            createMissingPeriodicNote: defaultSettings.homepage.createMissingPeriodicNote
+            file: legacyHomepage
         };
     }
     if (legacyUseMobileHomepage) {
@@ -850,41 +848,4 @@ export function applyLegacyVisibilityMigration(params: {
     if (hasNavigationBanner) {
         targetProfile.navigationBanner = migration.navigationBanner;
     }
-}
-
-export function extractLegacyPeriodicNotesFolder(params: { settings: NotebookNavigatorSettings }): string | null {
-    const { settings } = params;
-    const settingsRecord = settings as unknown as Record<string, unknown>;
-    const rawCalendarCustomRootFolder = settingsRecord['calendarCustomRootFolder'];
-    if (Object.prototype.hasOwnProperty.call(settingsRecord, 'calendarCustomRootFolder')) {
-        delete settingsRecord['calendarCustomRootFolder'];
-    }
-
-    if (typeof rawCalendarCustomRootFolder !== 'string') {
-        return null;
-    }
-
-    const normalized = normalizeCalendarCustomRootFolder(rawCalendarCustomRootFolder);
-    return normalized.length > 0 ? normalized : null;
-}
-
-export function applyLegacyPeriodicNotesFolderMigration(params: {
-    settings: NotebookNavigatorSettings;
-    legacyPeriodicNotesFolder: string | null;
-}): void {
-    const { settings, legacyPeriodicNotesFolder } = params;
-    if (!legacyPeriodicNotesFolder) {
-        return;
-    }
-
-    if (!Array.isArray(settings.vaultProfiles) || settings.vaultProfiles.length === 0) {
-        return;
-    }
-
-    settings.vaultProfiles.forEach(profile => {
-        if (typeof profile.periodicNotesFolder === 'string' && profile.periodicNotesFolder.length > 0) {
-            return;
-        }
-        profile.periodicNotesFolder = legacyPeriodicNotesFolder;
-    });
 }

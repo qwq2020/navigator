@@ -17,7 +17,7 @@
  */
 
 import { ButtonComponent, Platform, Setting } from 'obsidian';
-import type { SettingDefinitionControl, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionRender } from 'obsidian';
+import type { SettingDefinitionControl, SettingDefinitionGroup, SettingDefinitionItem } from 'obsidian';
 import { MOMENT_FORMAT_DOCS_URL } from '../../constants/urls';
 import { strings } from '../../i18n';
 import { HomepageModal } from '../../modals/HomepageModal';
@@ -45,7 +45,6 @@ import {
 import { addSettingSyncModeToggle } from '../syncModeToggle';
 import {
     isHomepageSource,
-    isPeriodicHomepageSource,
     NARROW_SIDEBAR_CUSTOM_WIDTH_DEFAULT,
     NARROW_SIDEBAR_CUSTOM_WIDTH_MAX,
     NARROW_SIDEBAR_CUSTOM_WIDTH_MIN,
@@ -158,18 +157,6 @@ function createStartupDefinitionGroup(context: SettingsTabContext): SettingDefin
             aliases: [strings.settings.items.homepage.chooseButton, strings.common.clear],
             visible: () => plugin.settings.homepage.source === 'file',
             render: setting => renderHomepageFileSetting(setting, context)
-        }),
-        createRenderedToggleDefinition(context, {
-            name: strings.settings.items.homepage.createMissing.name,
-            desc: strings.settings.items.homepage.createMissing.desc,
-            getValue: () => plugin.settings.homepage.createMissingPeriodicNote,
-            setValue: value => {
-                plugin.settings.homepage = {
-                    ...plugin.settings.homepage,
-                    createMissingPeriodicNote: value
-                };
-            },
-            visible: () => isPeriodicHomepageSource(plugin.settings.homepage.source)
         })
     ]);
 }
@@ -565,11 +552,6 @@ function renderHomepageSetting(setting: Setting, context: SettingsTabContext): v
             dropdown
                 .addOption('none', strings.settings.items.homepage.options.none)
                 .addOption('file', strings.settings.items.homepage.options.file)
-                .addOption('daily-note', strings.settings.items.homepage.options.dailyNote)
-                .addOption('weekly-note', strings.settings.items.homepage.options.weeklyNote)
-                .addOption('monthly-note', strings.settings.items.homepage.options.monthlyNote)
-                .addOption('quarterly-note', strings.settings.items.homepage.options.quarterlyNote)
-                .addOption('yearly-note', strings.settings.items.homepage.options.yearlyNote)
                 .setValue(plugin.settings.homepage.source)
                 .onChange(async value => {
                     if (!isHomepageSource(value)) {
@@ -698,31 +680,6 @@ function renderTimeFormatSetting(setting: Setting, context: SettingsTabContext):
             })
     );
     setting.controlEl.addClass('nn-setting-wide-input');
-}
-
-interface RenderedToggleOptions extends DefinitionOptions {
-    name: string;
-    desc: string;
-    getValue: () => boolean;
-    setValue: (value: boolean) => void;
-}
-
-function createRenderedToggleDefinition(context: SettingsTabContext, options: RenderedToggleOptions): SettingDefinitionRender {
-    return createRenderDefinition({
-        name: options.name,
-        desc: options.desc,
-        aliases: options.aliases,
-        visible: options.visible,
-        render: setting => {
-            setting.setName(options.name).setDesc(options.desc);
-            setting.addToggle(toggle =>
-                toggle.setValue(options.getValue()).onChange(async value => {
-                    options.setValue(value);
-                    await context.plugin.saveSettingsAndUpdate();
-                })
-            );
-        }
-    });
 }
 
 function createToggleDefinition(

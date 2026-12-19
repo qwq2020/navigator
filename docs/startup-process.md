@@ -68,7 +68,6 @@ Obsidian can restore open tabs/leaves from the saved workspace layout.
 For Notebook Navigator this matters because:
 
 - On warm boots, the navigator view is often created by layout restore (not by `activateView()`).
-- When `calendarPlacement` is `right-sidebar`, the calendar sidebar leaf is restored and managed independently of navigator leaves.
 - On first launch, the plugin explicitly activates the view in `HomepageController.handleWorkspaceReady()` after
   `workspace.onLayoutReady()`.
 
@@ -162,8 +161,7 @@ show progress.
    - When an external icon pack is enabled, `ExternalIconProviderController` initializes icon providers and syncs
      settings.
 11. Register view, commands, settings tab, and workspace integrations.
-   - Register `NOTEBOOK_NAVIGATOR_VIEW` (`NotebookNavigatorView`),
-     `NOTEBOOK_NAVIGATOR_CALENDAR_VIEW` (`NotebookNavigatorCalendarView`), and
+   - Register `NOTEBOOK_NAVIGATOR_VIEW` (`NotebookNavigatorView`) and
      `NOTEBOOK_NAVIGATOR_FOLDER_NOTE_SIDEBAR_VIEW` (`FolderNoteSidebarPlaceholderView`).
    - `registerNavigatorCommands` registers command palette metadata and lazy-loads command handlers on first use.
    - `registerWorkspaceEvents` adds editor/file-menu reveal actions, the ribbon icon, recent-note tracking,
@@ -175,15 +173,11 @@ show progress.
    - On first launch, the Welcome modal is opened after the workspace is ready.
    - Consumes the pending PDF-processing diagnostic and opens an Info modal if the previous session ended mid-thumbnail.
    - Triggers Style Settings parsing.
-   - `applyCalendarPlacementView({ force: true, reveal: false })` syncs the calendar right-sidebar leaf with the
-     effective calendar placement and detaches restored right-sidebar calendar leaves when placement is not
-     `right-sidebar` or the calendar feature is disabled.
 
 ### Phase 2: View Creation
 
 **Trigger**: Obsidian restores leaves from workspace layout, the plugin calls `activateView()` (commands/ribbon/menu),
-calendar placement changes run after layout/settings updates, or folder-note sidebar sync creates/reuses a right-sidebar
-companion leaf.
+folder-note sidebar sync creates/reuses a right-sidebar companion leaf.
 
 #### Navigator view (`NotebookNavigatorView.tsx`)
 
@@ -213,21 +207,6 @@ companion leaf.
    - Android mobile renders `NavigationToolbar` / `ListToolbar` at the top.
    - On iOS with floating toolbars enabled, the toolbars render inside the pane; otherwise they render in the bottom
      toolbar container.
-
-#### Calendar right sidebar view (`NotebookNavigatorCalendarView.tsx`)
-
-1. `applyCalendarPlacementView()` evaluates `settings.calendarPlacement` after layout readiness and on settings updates.
-2. When the effective placement is `right-sidebar` and `calendarEnabled` is true, it calls
-   `WorkspaceCoordinator.ensureCalendarViewInRightSidebar(...)`.
-3. Obsidian calls `NotebookNavigatorCalendarView.onOpen()` when the calendar leaf is created/restored.
-4. React app mounts with:
-   - `SettingsProvider`
-   - `UXPreferencesProvider`
-   - `ServicesProvider`
-   - `CalendarRightSidebar`
-5. `CalendarRightSidebar` renders `Calendar` with `weeksToShowOverride={6}` and forwards date-filter actions to the navigator view.
-6. When placement changes away from `right-sidebar`, or the feature is disabled, `WorkspaceCoordinator.detachCalendarViewLeaves()`
-   removes calendar leaves. Restored calendar leaves also detach themselves on open when the feature is disabled.
 
 #### Folder note right sidebar placeholder (`FolderNoteSidebarPlaceholderView.ts`)
 
@@ -485,7 +464,7 @@ The plugin uses debouncers in a few specific places where Obsidian emits bursty 
 2. `initiateShutdown()` sets the `isUnloading` flag and flushes shutdown-critical work:
    - Flush pending recent-data persists.
    - Clear queued command operations.
-   - Stop content processing in mounted navigator leaves and unmount mounted calendar React roots.
+   - Stop content processing in mounted navigator leaves.
    - Call `shutdownDatabase()` to close IndexedDB and clear in-memory caches.
 3. `preferencesController.dispose()` then disposes `RecentDataManager` and clears recent-data / UX listeners, and
    `FolderNoteSidebarService.dispose()` unregisters its settings listener and clears suppression timers.
@@ -500,7 +479,7 @@ The plugin uses debouncers in a few specific places where Obsidian emits bursty 
 
 ### Phase 2: View Cleanup
 
-**Trigger**: `ItemView.onClose()` when a navigator, calendar, or folder-note placeholder leaf is destroyed
+**Trigger**: `ItemView.onClose()` when a navigator or folder-note placeholder leaf is destroyed
 
 1. `NotebookNavigatorView.onClose()` removes CSS classes from the container:
    - notebook-navigator
@@ -511,8 +490,7 @@ The plugin uses debouncers in a few specific places where Obsidian emits bursty 
    - Call root.unmount()
    - Set root to null
    - Clear the container element
-3. `NotebookNavigatorCalendarView.onClose()` unregisters the settings listener, unmounts the React root, and tears down the view container classes.
-4. Storage subtree cleanup happens in two layers:
+3. Storage subtree cleanup happens in two layers:
    - `NotebookNavigatorView.stopContentProcessing()` reaches `StorageContext.stopAllProcessing()`, which marks storage
      stopped, cancels debouncers/timeouts, detaches vault and metadata listeners, and clears pending metadata waits.
    - `useInitializeContentProviderRegistry()` stops provider queues and clears deferred sync timers when the storage

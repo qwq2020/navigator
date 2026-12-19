@@ -47,18 +47,13 @@ startup and must be guarded. `IconService` is a global singleton accessed throug
 - `NotebookNavigatorPlugin` owns plugin-wide singletons (services, controllers, managers) created during `onload()`.
 - Each mounted `NotebookNavigatorView` owns the primary React provider tree. `ServicesContext` provides references to
   plugin singletons, while `StorageProvider` owns view-scoped storage state and background queues.
-- Each mounted `NotebookNavigatorCalendarView` owns a calendar sidebar tree (`SettingsProvider` →
-  `UXPreferencesProvider` → `ServicesProvider` → `CalendarRightSidebar`) without `StorageProvider`, selection, or
-  expansion providers. When no navigator storage runtime is active, `CalendarRightSidebar` owns a markdown-only
-  `ContentProviderRegistry` for visible calendar notes.
 - The main `ContentProviderRegistry` is created by `StorageProvider` inside navigator view trees (via
   `useInitializeContentProviderRegistry`) and is stopped during teardown.
 - `IndexedDBStorage` is initialized once per vault via `initializeDatabase()` and is accessed through `getDBInstance()`.
 
 `StorageContext` owns the IndexedDB sync lifecycle and the main background content pipeline through
 `ContentProviderRegistry`. The registry is created when a navigator view mounts and is stopped during teardown; it is not
-exposed through `ServicesContext`. The calendar sidebar fallback registry stops itself when a navigator storage runtime
-is active.
+exposed through `ServicesContext`.
 
 See `docs/metadata-pipeline.md` (cache rebuild flow, content provider processing pipeline).
 
@@ -116,7 +111,7 @@ graph TB
         RecentData["RecentDataManager<br/>Vault-local persistence"]
         SettingsController["PluginSettingsController<br/>Settings load + sync-mode resolution"]
         PreferencesController["PluginPreferencesController<br/>UX prefs + recent data"]
-        WorkspaceCoordinator["WorkspaceCoordinator<br/>Navigator + calendar leaves"]
+        WorkspaceCoordinator["WorkspaceCoordinator<br/>Navigator leaves"]
         HomepageController["HomepageController<br/>Homepage opening"]
         FolderNoteSidebar["FolderNoteSidebarService<br/>Right-sidebar folder notes"]
         ExternalIcons["ExternalIconProviderController<br/>External icon packs"]
@@ -186,8 +181,7 @@ graph TB
 ```
 
 The main `ContentProviderRegistry` is owned by `StorageContext`. The registry and its providers are created by
-`useInitializeContentProviderRegistry` when a navigator view mounts and are stopped during teardown. The calendar
-right-sidebar fallback registry registers only `MarkdownPipelineContentProvider` and is owned by `CalendarRightSidebar`.
+`useInitializeContentProviderRegistry` when a navigator view mounts and are stopped during teardown.
 Registries are not exposed through `ServicesContext`.
 
 ## Core Services
@@ -444,8 +438,7 @@ openInDefaultApp(file: TFile | TFolder): Promise<void>
 ### ContentProviderRegistry
 
 Coordinates background content providers that populate IndexedDB mirrors used by the UI. The main registry is owned by
-`StorageContext`; the calendar right-sidebar fallback owns a markdown-only registry while no navigator storage runtime is
-active.
+`StorageContext`.
 
 **Location:** `src/services/content/ContentProviderRegistry.ts`
 
@@ -454,9 +447,6 @@ active.
 
 - `ContentReadCache` (shared `vault.cachedRead()` cache)
 - `FeatureImageThumbnailRuntime` (shared thumbnail/external-request runtime for feature images)
-
-`CalendarRightSidebar` (`src/components/CalendarRightSidebar.tsx`) creates a fallback registry with only
-`MarkdownPipelineContentProvider` for visible calendar markdown files when `StorageProvider` is not mounted.
 
 **Responsibilities:**
 
@@ -595,7 +585,6 @@ getProviderVersion(id: ExternalIconProviderId): string | null
 **Responsibilities:**
 
 - Ensures navigator leaves exist and are revealed.
-- Ensures the calendar view leaf is attached to the right sidebar when `calendarPlacement` is `right-sidebar`.
 - Coordinates manual and contextual reveal actions for files across all navigator instances.
 
 **Key Methods:**
@@ -603,12 +592,6 @@ getProviderVersion(id: ExternalIconProviderId): string | null
 ```typescript
 activateNavigatorView(): Promise<WorkspaceLeaf | null>
 getNavigatorLeaves(): WorkspaceLeaf[]
-detachCalendarViewLeaves(): void
-ensureCalendarViewInRightSidebar(options?: {
-  reveal?: boolean
-  activate?: boolean
-  shouldContinue?: () => boolean
-}): Promise<WorkspaceLeaf | null>
 revealFileInActualFolder(file: TFile, options?: RevealFileOptions): void
 revealFileInNearestFolder(file: TFile, options?: RevealFileOptions): void
 ```
@@ -1124,8 +1107,7 @@ React mounts the navigator with dependency injection:
 `StorageProvider` creates the main `ContentProviderRegistry` during mount and registers all providers. View-scoped
 contexts (`ExpansionProvider`, `SelectionProvider`, `UIStateProvider`) own React state and are not service singletons.
 Processing starts when `StorageContext` queues files through `ContentProviderRegistry.queueFilesForAllProviders(...)`
-(which calls `startProcessing()` for each provider). The right-sidebar calendar creates its own markdown-only registry
-only while no navigator `StorageProvider` is mounted.
+(which calls `startProcessing()` for each provider).
 
 ## Data Flow
 

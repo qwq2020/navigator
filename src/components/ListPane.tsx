@@ -68,7 +68,6 @@ import { IOS_FLOATING_TOOLBAR_HEIGHT_PX, ItemType, ListPaneItemType, type CSSPro
 import { getEffectiveListSort, getSortField, isManualSortPropertyKey, sortFiles, type PropertySortValue } from '../utils/sortUtils';
 import { ListPaneHeader } from './ListPaneHeader';
 import { ListToolbar } from './ListToolbar';
-import { Calendar } from './calendar';
 import { SearchInput } from './SearchInput';
 import { ListPaneTitleArea } from './ListPaneTitleArea';
 import { ListPaneVirtualContent, getHoveredFilePathAtPointer, type PointerClientPosition } from './listPane/ListPaneVirtualContent';
@@ -328,16 +327,11 @@ export const ListPane = React.memo(
         const uxPreferences = useUXPreferences();
         const includeDescendantNotes = uxPreferences.includeDescendantNotes;
         const showHiddenItems = uxPreferences.showHiddenItems;
-        const showCalendar = uxPreferences.showCalendar;
         const appearanceSettings = useListPaneAppearance();
         const { getFileDisplayName, getFileNameForIconMatch, getDB, getFileTimestamps, hasPreview, regenerateFeatureImageForFile } =
             useFileCache();
         const { noteShortcutKeysByPath, addNoteShortcut, removeShortcut } = useShortcuts();
         const uiState = useUIState();
-        const isVerticalDualPane = !uiState.singlePane && uiState.effectiveDualPaneOrientation === 'vertical';
-        const calendarPlacement = settings.calendarPlacement;
-        const shouldRenderCalendarOverlay =
-            settings.calendarEnabled && calendarPlacement === 'left-sidebar' && showCalendar && isVerticalDualPane;
         const listPaneRef = useRef<HTMLDivElement | null>(null);
         const hoverPointerClientPositionRef = useRef<PointerClientPosition | null>(null);
         // Android uses toolbar at top, iOS at bottom
@@ -348,7 +342,6 @@ export const ListPane = React.memo(
             rootContainerRef: props.rootContainerRef,
             variables: LIST_PANE_SURFACE_COLOR_MAPPINGS
         });
-        const [calendarWeekCount, setCalendarWeekCount] = useState<number>(() => settings.calendarWeeksToShow);
         const [isListScrolling, setIsListScrolling] = useState(false);
         const [hoveredFilePath, setHoveredFilePath] = useState<string | null>(null);
         const [inlineRenameFilePath, setInlineRenameFilePath] = useState<string | null>(null);
@@ -380,20 +373,9 @@ export const ListPane = React.memo(
                 '--nn-file-icon-slot-width': '0px',
                 '--nn-file-icon-slot-width-mobile': '0px',
                 '--nn-file-icon-slot-gap': '0px'
-            } as React.CSSProperties;
+            } as CSSPropertiesWithVars;
         }, [settings.showFileIcons]);
-        const listPaneStyle = useMemo<CSSPropertiesWithVars>(() => {
-            return {
-                ...(iconColumnStyle ?? {}),
-                '--nn-calendar-week-count': calendarWeekCount
-            };
-        }, [calendarWeekCount, iconColumnStyle]);
-
-        useEffect(() => {
-            if (settings.calendarWeeksToShow !== 6) {
-                setCalendarWeekCount(settings.calendarWeeksToShow);
-            }
-        }, [settings.calendarWeeksToShow]);
+        const listPaneStyle = useMemo<CSSPropertiesWithVars>(() => iconColumnStyle ?? {}, [iconColumnStyle]);
 
         const shouldUseFloatingToolbars = useMobileChrome && Platform.isIosApp && settings.useFloatingToolbars;
         const scrollPaddingEnd = useMemo(() => {
@@ -402,7 +384,6 @@ export const ListPane = React.memo(
             }
 
             // Keep in sync with `--nn-ios-pane-bottom-overlay-height` in `src/styles/sections/platform-ios.css`.
-            // The calendar overlay is outside the scroller, so it is intentionally not included here.
             return IOS_FLOATING_TOOLBAR_HEIGHT_PX;
         }, [shouldUseFloatingToolbars]);
         const ensureSelectionForCurrentFilterRef = useRef<((options?: EnsureSelectionOptions) => EnsureSelectionResult) | null>(null);
@@ -995,44 +976,6 @@ export const ListPane = React.memo(
             },
             [fileSystemOps, filePathToIndex, scrollToIndexSafely, settings.enableInlineRename]
         );
-
-        const prevCalendarOverlayVisibleRef = useRef<boolean>(shouldRenderCalendarOverlay);
-        const prevCalendarWeekCountRef = useRef<number>(calendarWeekCount);
-
-        useEffect(() => {
-            const wasVisible = prevCalendarOverlayVisibleRef.current;
-            const prevWeekCount = prevCalendarWeekCountRef.current;
-
-            const becameVisible = shouldRenderCalendarOverlay && !wasVisible;
-            const weekCountChanged = shouldRenderCalendarOverlay && calendarWeekCount !== prevWeekCount;
-
-            prevCalendarOverlayVisibleRef.current = shouldRenderCalendarOverlay;
-            prevCalendarWeekCountRef.current = calendarWeekCount;
-
-            if (!becameVisible && !weekCountChanged) {
-                return;
-            }
-
-            if (!selectedFile) {
-                return;
-            }
-
-            const index = filePathToIndex.get(selectedFile.path);
-            if (index === undefined) {
-                return;
-            }
-
-            const scheduleScroll = () => scrollToIndexSafely(index, 'auto');
-
-            if (typeof requestAnimationFrame !== 'undefined') {
-                window.requestAnimationFrame(() => {
-                    window.requestAnimationFrame(scheduleScroll);
-                });
-                return;
-            }
-
-            window.setTimeout(scheduleScroll, 0);
-        }, [calendarWeekCount, filePathToIndex, scrollToIndexSafely, selectedFile, shouldRenderCalendarOverlay]);
 
         const handleHoveredFilePathChange = React.useCallback(
             (path: string | null, pointerClientPosition: PointerClientPosition | null) => {
@@ -1759,7 +1702,6 @@ export const ListPane = React.memo(
                 ref={listPaneRef}
                 className={`nn-list-pane ${isSearchActive ? 'nn-search-active' : ''}`}
                 style={listPaneStyle}
-                data-calendar={shouldRenderCalendarOverlay ? 'true' : undefined}
             >
                 {props.resizeHandleProps && <div className="nn-resize-handle" {...props.resizeHandleProps} />}
                 <div className="nn-list-pane-chrome">
@@ -1898,11 +1840,6 @@ export const ListPane = React.memo(
                         <div className="nn-pane-bottom-toolbar">{listToolbar}</div>
                     ) : null}
                 </div>
-                {shouldRenderCalendarOverlay ? (
-                    <div className="nn-navigation-calendar-overlay">
-                        <Calendar onWeekCountChange={setCalendarWeekCount} onAddDateFilter={modifySearchWithDateTokenWithDefaultScope} />
-                    </div>
-                ) : null}
                 {shouldRenderBottomToolbarOutsidePanel && !manualSortEditState ? (
                     <div className="nn-pane-bottom-toolbar">{listToolbar}</div>
                 ) : null}

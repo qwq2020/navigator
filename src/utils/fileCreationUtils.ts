@@ -25,8 +25,7 @@ import { TIMEOUTS, OBSIDIAN_COMMANDS } from '../types/obsidian-extended';
 import { executeCommand } from './typeGuards';
 import { getMomentApi, type MomentInstance } from './moment';
 import { showNotice } from './noticeUtils';
-import { normalizeCalendarCustomRootFolder } from './calendarCustomNotePatterns';
-import { normalizeOptionalVaultFilePath } from './pathUtils';
+import { normalizeOptionalVaultFilePath, normalizeTemplateFolderPath } from './pathUtils';
 import { sanitizeRecord } from './recordUtils';
 import {
     applyPendingTemplateCursor,
@@ -78,7 +77,7 @@ export interface GenerateUniqueFilenameOptions {
 
 /** Date context for built-in template tokens. */
 export interface TemplateDateContext {
-    /** Date that `{{date}}` and relative tokens resolve against. Periodic notes pass the start of their period. */
+    /** Date that `{{date}}` and relative tokens resolve against. */
     date: MomentInstance;
     /** Default format of note date tokens, or a formatter that applies the note filename's basename rules. */
     dateFormat: string | ((date: MomentInstance) => string);
@@ -91,7 +90,7 @@ export type TemplateSettings = Pick<NotebookNavigatorSettings, 'templateEngine' 
 
 /**
  * Returns true when the template folder setting names a folder, including the vault root written as `/`.
- * `normalizeCalendarCustomRootFolder` maps both the root and an empty setting to an empty string, so the raw value decides.
+ * The raw value decides, because a normalized root or empty setting is returned as an empty string.
  */
 export function isTemplateFolderConfigured(templateFolderSetting: string): boolean {
     return templateFolderSetting.trim().length > 0;
@@ -101,7 +100,7 @@ export function isTemplateFolderConfigured(templateFolderSetting: string): boole
  * Returns the template path that applies to notes created in the folder at `folderPath`, or null when none is
  * configured. The folder's own mapping always applies. Ancestor mappings apply only when they include subfolders, so
  * a mapping limited to its folder is skipped and a higher ancestor can still supply the template.
- * Works on paths so the template is known before a periodic note folder is created.
+ * Works on paths so the template is known before the note folder is created.
  */
 export function getFolderTemplatePath(folderTemplates: Record<string, FolderTemplateMapping>, folderPath: string): string | null {
     let current = folderPath === '' ? '/' : folderPath;
@@ -131,7 +130,7 @@ export function getFolderTemplateFile(
 
 /**
  * Updates template file paths and command folders in settings after a file or folder rename, so folder templates,
- * calendar and folder note templates and create note commands keep pointing at the moved files.
+ * template folders, folder note templates and create note commands keep pointing at the moved files.
  * Returns true when any setting changed.
  */
 export function renameTemplateReferences(
@@ -141,11 +140,6 @@ export function renameTemplateReferences(
         | 'templateCommands'
         | 'calendarTemplateFolder'
         | 'folderNoteTemplate'
-        | 'calendarCustomFileTemplate'
-        | 'calendarCustomWeekTemplate'
-        | 'calendarCustomMonthTemplate'
-        | 'calendarCustomQuarterTemplate'
-        | 'calendarCustomYearTemplate'
     >,
     oldPath: string,
     newPath: string
@@ -173,13 +167,6 @@ export function renameTemplateReferences(
     // Pickers filter by this folder independently of the template file references, so both must follow a move.
     settings.calendarTemplateFolder = update(settings.calendarTemplateFolder);
     settings.folderNoteTemplate = settings.folderNoteTemplate === null ? null : update(settings.folderNoteTemplate);
-    settings.calendarCustomFileTemplate = settings.calendarCustomFileTemplate === null ? null : update(settings.calendarCustomFileTemplate);
-    settings.calendarCustomWeekTemplate = settings.calendarCustomWeekTemplate === null ? null : update(settings.calendarCustomWeekTemplate);
-    settings.calendarCustomMonthTemplate =
-        settings.calendarCustomMonthTemplate === null ? null : update(settings.calendarCustomMonthTemplate);
-    settings.calendarCustomQuarterTemplate =
-        settings.calendarCustomQuarterTemplate === null ? null : update(settings.calendarCustomQuarterTemplate);
-    settings.calendarCustomYearTemplate = settings.calendarCustomYearTemplate === null ? null : update(settings.calendarCustomYearTemplate);
     return changed;
 }
 
@@ -212,7 +199,7 @@ type CreateMarkdownFileFromTemplateOptions = {
      * interrupt naming the note.
      */
     placeCursor?: boolean;
-    /** Choose an unused name after preparation and reserve it until creation finishes. Fixed periodic/folder note names omit this. */
+    /** Choose an unused name after preparation and reserve it until creation finishes. Fixed folder note names omit this. */
     ensureUniqueName?: boolean;
     /**
      * Let Templater open the note and apply its own cursor/title behavior. Otherwise the caller opens the note and
@@ -495,7 +482,6 @@ export type ResolvedTemplateEngine = 'builtin' | 'templater';
 
 /**
  * Renders template content for a note with the built-in engine and reports malformed tokens with one notice.
- * Periodic notes format `{{date}}` like their file name so links between them resolve; other notes use the display format.
  */
 function renderTemplateContent(
     templateFile: TFile,
@@ -735,7 +721,7 @@ export async function createNoteFromTemplateInFolder(
         return;
     }
 
-    new TemplateFileModal(app, normalizeCalendarCustomRootFolder(settings.calendarTemplateFolder), async templateFile => {
+    new TemplateFileModal(app, normalizeTemplateFolderPath(settings.calendarTemplateFolder), async templateFile => {
         try {
             const preparedTemplate = await prepareMarkdownTemplate({ app, templateFile, settings, templateErrorContext: 'note' });
             if (!preparedTemplate) {

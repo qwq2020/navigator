@@ -42,8 +42,6 @@ export const STRINGS_EN = {
         featureImageAlt: 'Feature image', // Alt text for thumbnail/preview images (English: Feature image)
         unknownError: 'Unknown error', // Generic fallback when an error has no message (English: Unknown error)
         clipboardWriteError: 'Could not write to clipboard',
-        previous: 'Previous', // Generic aria label for previous navigation (English: Previous)
-        next: 'Next' // Generic aria label for next navigation (English: Next)
     },
 
     // List pane
@@ -78,7 +76,6 @@ export const STRINGS_EN = {
         properties: 'Properties', // Header label for properties section in navigation pane (English: Properties)
         folders: 'Folders',
         tags: 'Tags',
-        calendar: 'Calendar',
         reorderRootFoldersTitle: 'Reorder navigation',
         reorderRootFoldersHint: 'Use arrows or drag to reorder',
         vaultRootLabel: 'Vault',
@@ -91,31 +88,6 @@ export const STRINGS_EN = {
         unpinShortcutsAndRecentFiles: 'Unpin shortcuts and recent files',
         resizePinnedShortcuts: 'Resize pinned shortcuts',
         profileMenuAria: 'Change vault profile'
-    },
-
-    navigationCalendar: {
-        ariaLabel: 'Calendar',
-        dailyNotesNotEnabled: 'Daily notes core plugin is not enabled.',
-        noteHiddenByProfile: 'Calendar note is hidden by the current vault profile.',
-        createDailyNote: {
-            title: 'New daily note',
-            message: 'File {filename} does not exist. Would you like to create it?',
-            confirmButton: 'Create'
-        },
-        helpModal: {
-            title: 'Calendar shortcuts',
-            items: [
-                'Click any day to open or create a daily note. Weeks, months, quarters, and years work the same way.',
-                'A filled dot under a day means it has a note. A hollow dot means it has unfinished tasks.',
-                "If a note has a feature image, it appears as the day's background."
-            ],
-            dateFilterCmdCtrl: '`Cmd/Ctrl`+click a date to filter by that date in the file list.',
-            dateFilterOptionAlt: '`Option/Alt`+click a date to filter by that date in the file list.'
-        }
-    },
-
-    dailyNotes: {
-        createFailed: 'Unable to create daily note.'
     },
 
     templates: {
@@ -145,14 +117,6 @@ export const STRINGS_EN = {
         removeAll: 'Remove all shortcuts',
         removeAllConfirm: 'Remove all shortcuts?',
         folderNotesPinned: 'Pinned {count} folder notes',
-        addPeriodicNote: 'Add periodic note',
-        periodicNotes: {
-            day: 'Daily note',
-            week: 'Weekly note',
-            month: 'Monthly note',
-            quarter: 'Quarterly note',
-            year: 'Yearly note'
-        }
     },
 
     // Pane header
@@ -161,8 +125,6 @@ export const STRINGS_EN = {
         expandAllFolders: 'Expand all items', // Tooltip for button that expands all items (English: Expand all items)
         collapseAllListGroups: 'Collapse all list groups',
         expandAllListGroups: 'Expand all list groups',
-        showCalendar: 'Show calendar',
-        hideCalendar: 'Hide calendar',
         newFolder: 'New folder', // Tooltip for create new folder button (English: New folder)
         newNote: 'New note', // Tooltip for create new note button (English: New note)
         mobileBackToNavigation: 'Back to navigation', // Mobile-only back button text to return to navigation pane (English: Back to navigation)
@@ -349,8 +311,6 @@ export const STRINGS_EN = {
             renameFile: 'Rename file',
             deleteNote: 'Delete note',
             deleteFile: 'Delete file',
-            setCalendarHighlight: 'Set highlight',
-            removeCalendarHighlight: 'Remove highlight',
             deleteMultipleNotes: 'Delete {count} notes',
             deleteMultipleFiles: 'Delete {count} files',
             moveNoteToFolder: 'Move note to...',
@@ -616,7 +576,6 @@ export const STRINGS_EN = {
                 'nav-recent-files': 'Recent files',
                 'nav-expand-all': 'Expand all',
                 'nav-collapse-all': 'Collapse all',
-                'nav-calendar': 'Calendar',
                 'nav-tree-expand': 'Tree chevron: expand',
                 'nav-tree-collapse': 'Tree chevron: collapse',
                 'nav-hidden-items': 'Hidden items',
@@ -869,7 +828,7 @@ export const STRINGS_EN = {
         welcome: {
             title: 'Welcome to {pluginName}',
             introText:
-                'Hello and a warm welcome to Notebook Navigator, a better file browser and calendar for Obsidian. It gives you an introduction to how the two panes work and how you can get up to speed quickly.',
+                'Hello and a warm welcome to Notebook Navigator, a better file browser for Obsidian. It gives you an introduction to how the two panes work and how you can get up to speed quickly.',
             thanksText: 'Have fun using Notebook Navigator!',
             closeButton: 'Maybe later'
         }
@@ -1008,20 +967,11 @@ export const STRINGS_EN = {
         open: 'Open', // Command palette: Opens the Notebook Navigator view (English: Open)
         toggleLeftSidebar: 'Toggle left sidebar', // Command palette: Toggles left sidebar, opening Notebook Navigator when uncollapsing (English: Toggle left sidebar)
         openHomepage: 'Open homepage', // Command palette: Opens the Notebook Navigator view and loads the homepage file (English: Open homepage)
-        openDailyNote: 'Open daily note',
-        openWeeklyNote: 'Open weekly note',
-        openMonthlyNote: 'Open monthly note',
-        openQuarterlyNote: 'Open quarterly note',
-        openYearlyNote: 'Open yearly note',
-        openNextPeriodicNote: 'Open next periodic note',
-        openPreviousPeriodicNote: 'Open previous periodic note',
-        openParentPeriodicNote: 'Open parent periodic note',
         revealFile: 'Reveal file', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: 'Search', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: 'Search whole vault', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
         toggleDualPane: 'Toggle dual pane layout', // Command palette: Toggles between single-pane and dual-pane layout (English: Toggle dual pane layout)
         toggleDualPaneOrientation: 'Toggle dual pane orientation', // Command palette: Toggles dual-pane orientation between horizontal and vertical (English: Toggle dual pane orientation)
-        toggleCalendar: 'Toggle calendar', // Command palette: Toggles showing the calendar overlay in the navigation pane (English: Toggle calendar)
         selectVaultProfile: 'Select vault profile', // Command palette: Opens a modal to choose a different vault profile (English: Select vault profile)
         selectVaultProfile1: 'Select vault profile 1', // Command palette: Activates the first vault profile without opening the modal (English: Select vault profile 1)
         selectVaultProfile2: 'Select vault profile 2', // Command palette: Activates the second vault profile without opening the modal (English: Select vault profile 2)
@@ -1067,7 +1017,6 @@ export const STRINGS_EN = {
     // Plugin UI
     plugin: {
         viewName: 'Notebook Navigator', // Name shown in the view header/tab (English: Notebook Navigator)
-        calendarViewName: 'Calendar', // Name shown in the view header/tab
         folderNoteSidebarViewName: 'Folder note', // Name shown in the folder note sidebar tab
         ribbonTooltip: 'Notebook Navigator', // Tooltip for the ribbon icon in the left sidebar (English: Notebook Navigator)
         revealInNavigator: 'Reveal in Notebook Navigator', // Context menu item to reveal a file in the navigator (English: Reveal in Notebook Navigator)
@@ -1120,7 +1069,7 @@ export const STRINGS_EN = {
             configuration: 'Configuration',
             navigationPane: 'Navigation pane',
             listPane: 'List pane',
-            calendarAndTools: 'Calendar and tools'
+            tools: 'Tools'
         },
         pages: {
             displayFilters: {
@@ -1219,16 +1168,6 @@ export const STRINGS_EN = {
                     date: 'Date',
                     parentFolder: 'Parent folder',
                     wordAndCharacterCount: 'Word and character count'
-                }
-            },
-            calendar: {
-                label: 'Calendar',
-                description: 'Calendar display, date notes, templates, locale, and sidebar placement.',
-                groups: {
-                    appearance: 'Appearance',
-                    leftSidebar: 'Left sidebar',
-                    calendarIntegration: 'Calendar integration',
-                    rightSidebar: 'Right sidebar'
                 }
             },
             iconPacks: {
@@ -1707,144 +1646,16 @@ export const STRINGS_EN = {
                 name: 'Pin recent files with shortcuts',
                 desc: 'Include recent files when shortcuts are pinned.'
             },
-            enableCalendar: {
-                name: 'Enable calendar',
-                desc: 'Enable calendar features of Notebook Navigator.'
-            },
-            calendarPlacement: {
-                name: 'Calendar placement',
-                desc: 'Display in the left or right sidebar.',
-                options: {
-                    leftSidebar: 'Left sidebar',
-                    rightSidebar: 'Right sidebar'
-                }
-            },
-            calendarSinglePanePlacement: {
-                name: 'Single pane placement',
-                desc: 'Where the calendar is shown in single pane mode.',
-                options: {
-                    navigationPane: 'Navigation pane',
-                    belowPanes: 'Below panes'
-                }
-            },
-            calendarLocale: {
-                name: 'Locale',
-                desc: 'Controls calendar date formatting, week numbering, and first day of the week.',
-                options: {
-                    systemDefault: 'Default'
-                }
-            },
-            calendarWeekendDays: {
-                name: 'Weekend days',
-                desc: 'Show weekend days with a different background color.',
-                options: {
-                    none: 'None',
-                    satSun: 'Saturday and Sunday',
-                    friSat: 'Friday and Saturday',
-                    thuFri: 'Thursday and Friday'
-                }
-            },
-            calendarMonthNameFormat: {
-                name: 'Month name format',
-                desc: 'Long (January) or short (Jan) month name.',
-                options: {
-                    full: 'January (full)',
-                    short: 'Jan (short)'
-                }
-            },
             showInfoButtons: {
                 name: 'Show info buttons',
-                desc: 'Display info buttons in the search bar and calendar header.'
-            },
-            calendarLeftSidebarWeeksToShow: {
-                name: 'Weeks to show in left sidebar',
-                desc: 'Calendar in the right sidebar always displays the full month.',
-                options: {
-                    fullMonth: 'Full month',
-                    oneWeek: '1 week',
-                    weeksCount: '{count} weeks'
-                }
-            },
-            calendarHighlightToday: {
-                name: "Highlight today's date",
-                desc: "Highlight today's date with a background color and bold text."
-            },
-            calendarShowFeatureImage: {
-                name: 'Show feature image',
-                desc: 'Display feature images for notes in the calendar.'
-            },
-            calendarShowTasks: {
-                name: 'Show tasks',
-                desc: 'Display an indicator on days, weeks, and months with unfinished tasks.'
-            },
-            calendarShowWeekNumber: {
-                name: 'Show week number',
-                desc: 'Add a column with the week number.'
-            },
-            calendarShowQuarter: {
-                name: 'Show quarter',
-                desc: 'Add a quarter label in the calendar header.'
-            },
-            calendarShowOutsideMonthDays: {
-                name: 'Show days from other months',
-                desc: 'Show days from the previous and next month when the calendar displays a full month.'
-            },
-            calendarShowYearCalendar: {
-                name: 'Show year calendar',
-                desc: 'Display year navigation and month grid in the right sidebar.'
-            },
-            calendarConfirmBeforeCreate: {
-                name: 'Confirm before creating new note',
-                desc: 'Show a confirmation dialog when creating a new daily note.'
-            },
-            calendarShowHiddenItems: {
-                name: 'Show hidden items',
-                desc: 'When enabled, the calendar always shows all calendar notes, including notes hidden by vault profile filters.'
-            },
-            dailyNoteSource: {
-                name: 'Daily note source',
-                desc: 'Source for calendar notes.',
-                options: {
-                    dailyNotes: 'Daily notes (core plug-in)',
-                    notebookNavigator: 'Notebook Navigator'
-                },
-                info: {
-                    dailyNotes: 'Folder and date format are configured in the Daily Notes core plugin.'
-                }
-            },
-            calendarPeriodicNotesLocale: {
-                name: 'Periodic notes locale',
-                desc: 'Controls localized month names, weekday names, week numbers, and week starts in Notebook Navigator periodic note paths.',
-                options: {
-                    calendar: 'Calendar',
-                    obsidian: 'Obsidian'
-                }
+                desc: 'Display info buttons in the search bar.'
             },
 
-            periodicNotesRootFolder: {
-                name: 'Root folder (vault profile)',
-                desc: 'Base folder for periodic notes. Date patterns can include subfolders. Changes with the selected vault profile.',
-                placeholder: 'Personal/Diary'
-            },
             templateFolderLocation: {
                 name: 'Template folder location',
                 desc: 'Template file picker shows notes from this folder.',
                 placeholder: 'Templates',
-                usage: 'Templates in the template folder are used by calendar notes, folder notes, folder templates and New note from template. Configure calendar templates in Calendar > Calendar integration and folder note templates in Folders & folder notes > Folder note files.'
-            },
-            calendarDailyNotePattern: {
-                name: 'Daily notes',
-                desc: 'Format path using Moment date format. Wrap subfolder names in brackets, e.g., [Work]/YYYY. Click template icon to set template. Set template folder location in File operations & templates > Templates.',
-                placeholder: 'YYYY/YYYYMMDD',
-                parsingError: 'Pattern must format and parse back to a full date (year, month, day).'
-            },
-            calendarPeriodicNotePatterns: {
-                momentDescPrefix: 'Format path using ',
-                momentLinkText: 'Moment date format',
-                momentDescSuffix:
-                    '. Wrap subfolder names in brackets, e.g., [Work]/YYYY. Click template icon to set template. Set template folder location in File operations & templates > Templates.',
-                example: 'Current syntax: {path}',
-                weekYearWarning: '"gggg" and "GGGG" are week years, so dates near New Year can get the wrong year. Use "YYYY".'
+                usage: 'Templates in the template folder are used by folder notes, folder templates and New note from template. Configure folder note templates in Folders & folder notes > Folder note files.'
             },
             templateEngine: {
                 name: 'Template engine',
@@ -1880,38 +1691,10 @@ export const STRINGS_EN = {
             },
             folderTemplates: {
                 name: 'Folder templates',
-                desc: 'New notes use the template of their folder or of the closest parent folder. Set templates from the folder context menu. Calendar, daily note and folder note templates take precedence.',
+                desc: 'New notes use the template of their folder or of the closest parent folder. Set templates from the folder context menu. Folder note templates take precedence.',
                 empty: 'No folder templates set.',
                 scopeSubfolders: 'Folder and subfolders',
                 scopeFolder: 'This folder only'
-            },
-            calendarWeeklyNotePattern: {
-                name: 'Weekly notes',
-                parsingError: 'Pattern must format and parse back to a full week (year and week number, or "YYYY", month and day).',
-                dailyNotePathError: 'Pattern builds the same paths as the daily note pattern. Use a different pattern for weekly notes.',
-                isoWeeksWarning:
-                    'Weekly notes use ISO weeks ("W" or "G"), so the calendar starts weeks on Monday and shows ISO week numbers. Use "gggg" with "ww" for weeks that follow the locale.',
-                calendarYearWarning:
-                    'Weekly notes take the year from "YYYY", so a week 1 that starts in December gets the previous year. Use "GGGG" with "WW", or "gggg" with "ww".',
-                mixedWeekTokensWarning:
-                    'Weekly notes mix ISO week tokens ("W" or "G") with locale week tokens ("w" or "g"). Use "GGGG" with "WW" for ISO weeks, or "gggg" with "ww" for weeks that follow the locale.',
-                weekPathMismatchWarning:
-                    'The calendar locale and the periodic notes locale start or number weeks differently, so weekly note paths do not match the weeks in the calendar. Set both to the same locale, or use "GGGG" with "WW" for ISO weeks.'
-            },
-            calendarMonthlyNotePattern: {
-                name: 'Monthly notes',
-                parsingError: 'Pattern must format and parse back to a full month (year, month).'
-            },
-            calendarQuarterlyNotePattern: {
-                name: 'Quarterly notes',
-                parsingError: 'Pattern must format and parse back to a full quarter (year, quarter).'
-            },
-            calendarYearlyNotePattern: {
-                name: 'Yearly notes',
-                parsingError: 'Pattern must format and parse back to a full year (year).'
-            },
-            periodicNoteTemplateFile: {
-                current: 'Template file: {name}'
             },
             showTooltips: {
                 name: 'Show tooltips',
@@ -2037,21 +1820,12 @@ export const STRINGS_EN = {
                 chooseButton: 'Choose file',
                 options: {
                     none: 'None',
-                    file: 'File',
-                    dailyNote: 'Daily note',
-                    weeklyNote: 'Weekly note',
-                    monthlyNote: 'Monthly note',
-                    quarterlyNote: 'Quarterly note',
-                    yearlyNote: 'Yearly note'
+                    file: 'File'
                 },
                 file: {
                     name: 'Homepage: Startup file',
                     empty: 'No file selected'
                 },
-                createMissing: {
-                    name: 'Homepage: Create note if missing',
-                    desc: 'Create the periodic note on startup or command if it does not exist.'
-                }
             },
             hideNotesWithPropertyRules: {
                 name: 'Hide notes with property rules (vault profile)',

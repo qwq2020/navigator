@@ -87,11 +87,6 @@ const EXPECTED_PANES: Array<{ id: SettingsPaneId; label: string; description: st
         description: 'Titles, preview text, feature images, tags, properties, dates, word counts, and character counts.'
     },
     {
-        id: 'calendar',
-        label: 'Calendar',
-        description: 'Calendar display, date notes, templates, locale, and sidebar placement.'
-    },
-    {
         id: 'icon-packs',
         label: 'Icon packs',
         description: 'Interface icons, file icons, and icon pack management.'
@@ -119,7 +114,7 @@ describe('settings pane definitions', () => {
             'Configuration',
             'Navigation pane',
             'List pane',
-            'Calendar and tools'
+            'Tools'
         ]);
     });
 });
