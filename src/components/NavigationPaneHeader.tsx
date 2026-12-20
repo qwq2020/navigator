@@ -20,7 +20,7 @@ import React from 'react';
 import { useSelectionState } from '../context/SelectionContext';
 import { useServices } from '../context/ServicesContext';
 import { useSettingsState } from '../context/SettingsContext';
-import { useUXPreferences } from '../context/UXPreferencesContext';
+import { useUXPreferenceActions, useUXPreferences } from '../context/UXPreferencesContext';
 import { useUIState } from '../context/UIStateContext';
 import { useVaultProfileMenu } from '../hooks/useVaultProfileMenu';
 import { strings } from '../i18n';
@@ -48,7 +48,9 @@ export const NavigationPaneHeader = React.memo(function NavigationPaneHeader({
     const { plugin } = useServices();
     const settings = useSettingsState();
     const uxPreferences = useUXPreferences();
+    const { toggleFocusedFolderMode } = useUXPreferenceActions();
     const showHiddenItems = uxPreferences.showHiddenItems;
+    const focusedFolderMode = uxPreferences.focusedFolderMode;
     const uiState = useUIState();
     const selectionState = useSelectionState();
     const { hasProfiles, hasMultipleProfiles, activeProfileName, handleTriggerClick, handleTriggerKeyDown } = useVaultProfileMenu({
@@ -72,6 +74,7 @@ export const NavigationPaneHeader = React.memo(function NavigationPaneHeader({
     const showExpandCollapseButton = navigationVisibility.expandCollapse;
     const showHiddenItemsButton = navigationVisibility.hiddenItems;
     const showRootReorderButton = navigationVisibility.rootReorder;
+    const showFocusedFolderButton = navigationVisibility.focusedFolder;
     const showNewFolderButton = navigationVisibility.newFolder;
 
     if (!hasProfiles) {
@@ -131,6 +134,7 @@ export const NavigationPaneHeader = React.memo(function NavigationPaneHeader({
         showExpandCollapseButton ||
         showHiddenItemsButton ||
         showRootReorderButton ||
+        showFocusedFolderButton ||
         showNewFolderButton;
 
     if (!shouldRenderDesktopHeader) {
@@ -214,6 +218,29 @@ export const NavigationPaneHeader = React.memo(function NavigationPaneHeader({
                             tabIndex={-1}
                         >
                             <ServiceIcon iconId={resolveUXIcon(settings.interfaceIcons, 'nav-root-reorder')} />
+                        </button>
+                    ) : null}
+                    {showFocusedFolderButton ? (
+                        <button
+                            className={`nn-icon-button ${focusedFolderMode ? 'nn-icon-button-active' : ''}`}
+                            aria-label={
+                                focusedFolderMode
+                                    ? strings.paneHeader.disableFocusedFolderMode
+                                    : strings.paneHeader.enableFocusedFolderMode
+                            }
+                            onClick={() => {
+                                toggleFocusedFolderMode();
+                                if (onTreeUpdateComplete) {
+                                    // Defer callback until after DOM updates complete
+                                    window.requestAnimationFrame(() => {
+                                        onTreeUpdateComplete();
+                                    });
+                                }
+                            }}
+                            tabIndex={-1}
+                            type="button"
+                        >
+                            <ServiceIcon iconId={resolveUXIcon(settings.interfaceIcons, 'nav-focused-folder')} />
                         </button>
                     ) : null}
                     {showNewFolderButton ? (
