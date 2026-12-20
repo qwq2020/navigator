@@ -88,8 +88,6 @@ import {
 } from '../../utils/recordUtils';
 import { clearHiddenTagPatternCache, normalizeTagPathValue } from '../../utils/tagPrefixMatcher';
 import { ensureVaultProfiles, DEFAULT_VAULT_PROFILE_ID, clearHiddenFolderMatcherCache } from '../../utils/vaultProfiles';
-import { migrateLegacyNavRainbowColors } from '../../settings/migrations/navRainbowColors';
-import { normalizeNavRainbowThemes } from '../../settings/navRainbowThemes';
 import { getPathPatternCacheKey } from '../../utils/pathPatternMatcher';
 import { normalizePropertyKeyNodeId, normalizePropertyNodeId } from '../../utils/propertyTree';
 import { normalizeNavigationSeparatorKey } from '../../utils/navigationSeparators';
@@ -666,10 +664,6 @@ export class PluginSettingsController {
         const legacyPropertyFields = extractLegacyPropertyFields({ settings: this.currentSettings, storedData });
         const legacyShortcuts = extractLegacyShortcuts({ storedData });
 
-        // Legacy rainbow colors become themes before ensureVaultProfiles, which drops section fields it does not know,
-        // and the library is normalized first because ensureVaultProfiles clears section theme ids missing from it
-        const migratedNavRainbowColors = migrateLegacyNavRainbowColors(settingsRecord);
-        this.currentSettings.navRainbowThemes = normalizeNavRainbowThemes(this.currentSettings.navRainbowThemes);
         ensureVaultProfiles(this.currentSettings);
         applyLegacyVisibilityMigration({ settings: this.currentSettings, migration: legacyVisibility });
         applyLegacyPropertyFieldsMigration({ settings: this.currentSettings, legacyPropertyFields });
@@ -725,8 +719,7 @@ export class PluginSettingsController {
             uiScaleMigrated ||
             migratedMomentFormats ||
             migratedFolderNoteSettings ||
-            migratedShortcutNegationSyntax ||
-            migratedNavRainbowColors;
+            migratedShortcutNegationSyntax;
 
         return needsPersistedCleanup;
     }

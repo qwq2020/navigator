@@ -450,3 +450,41 @@ button.nn-toolbar-visibility-toggle.nn-mobile-toolbar-button.nn-mobile-toolbar-b
 .nn-slider-control input[type='range'] {
     flex: 0 0 100px;
 }
+
+/* Full-width list wrapped below the label: rows reach the right edge so the color swatch and remove button line up with the control-column buttons. */
+.nn-folder-color-setting {
+    flex-wrap: wrap;
+}
+
+.nn-folder-color-setting > .setting-item-info {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.nn-folder-color-setting > .setting-item-control {
+    flex: 0 0 auto;
+}
+
+.nn-folder-color-list {
+    flex-basis: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.nn-folder-color-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nn-folder-color-folder-input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.nn-folder-color-empty {
+    color: var(--text-muted);
+    font-size: var(--font-ui-smaller);
+}

@@ -16,8 +16,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import type { NavRainbowColorMode, NavRainbowScope } from '../settings/types';
-import { resolveFolderRainbowDecorationColors, type FolderRainbowColors } from './navigationRainbow';
+import type { FolderColorMap } from './folderColors';
+import { applyFolderColor, resolveFolderColor } from './folderColors';
 
 export interface FolderDecorationColors {
     color: string | undefined;
@@ -26,10 +26,8 @@ export interface FolderDecorationColors {
 
 export interface FolderDecorationModel {
     isExcludedPath: (folderPath: string) => boolean;
-    folderRainbowColors: FolderRainbowColors;
-    navRainbowMode: NavRainbowColorMode;
-    folderRainbowScope: NavRainbowScope;
-    showRootFolder: boolean;
+    folderColorMap: FolderColorMap;
+    applyFolderColors: boolean;
 }
 
 export function resolveFolderDecorationColors(params: {
@@ -39,25 +37,18 @@ export function resolveFolderDecorationColors(params: {
     backgroundColor: string | null | undefined;
 }): FolderDecorationColors {
     const { model, folderPath, color, backgroundColor } = params;
-    if (model.isExcludedPath(folderPath)) {
+    if (model.isExcludedPath(folderPath) || !model.applyFolderColors) {
         return {
             color: color ?? undefined,
             backgroundColor: backgroundColor ?? undefined
         };
     }
 
-    const resolved = resolveFolderRainbowDecorationColors({
-        mode: model.navRainbowMode,
-        folderPath,
-        scope: model.folderRainbowScope,
-        showRootFolder: model.showRootFolder,
-        colors: model.folderRainbowColors,
-        color,
-        backgroundColor
-    });
-
     return {
-        color: resolved.color,
-        backgroundColor: resolved.backgroundColor
+        color: applyFolderColor({
+            folderColor: resolveFolderColor(model.folderColorMap, folderPath),
+            color
+        }),
+        backgroundColor: backgroundColor ?? undefined
     };
 }

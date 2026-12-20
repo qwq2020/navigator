@@ -49,7 +49,7 @@ const EXPECTED_PANES: Array<{ id: SettingsPaneId; label: string; description: st
     {
         id: 'navigation-pane',
         label: 'Navigation pane',
-        description: 'Layout, appearance, file counts, collapse behavior, and rainbow colors.'
+        description: 'Layout, appearance, file counts, collapse behavior, and colors.'
     },
     {
         id: 'shortcuts',

@@ -55,10 +55,8 @@ function decorateShortcutFolderNavigationItem(
     const defaultIcon = folderPath === '/' ? 'vault' : 'lucide-folder';
     const colors = resolveShortcutDecorationColors({
         ctx,
-        itemKey: item.key,
         color: folderDisplayData?.color,
-        backgroundColor: undefined,
-        allowRainbow: !item.isExcluded
+        backgroundColor: undefined
     });
 
     return {
@@ -74,7 +72,6 @@ function decorateShortcutTagNavigationItem(ctx: NavigationItemDecorationContext,
     const tagColorData = ctx.metadataService.getTagColorData(item.tagPath);
     const colors = resolveShortcutDecorationColors({
         ctx,
-        itemKey: item.key,
         color: tagColorData.color,
         backgroundColor: undefined
     });
@@ -95,7 +92,6 @@ function decorateShortcutPropertyNavigationItem(
     const propertyColorData = ctx.metadataService.getPropertyColorData(propertyNodeId);
     const colors = resolveShortcutDecorationColors({
         ctx,
-        itemKey: item.key,
         color: propertyColorData.color,
         backgroundColor: undefined
     });
@@ -122,7 +118,6 @@ function decorateShortcutNoteNavigationItem(
     const resolvedIconId = resolveNavigationFileIconId(ctx, note, customIconId);
     const colors = resolveShortcutDecorationColors({
         ctx,
-        itemKey: item.key,
         color: baseColor,
         backgroundColor: undefined
     });
@@ -141,7 +136,6 @@ function decorateShortcutSearchNavigationItem(
 ): CombinedNavigationItem {
     const colors = resolveShortcutDecorationColors({
         ctx,
-        itemKey: item.key,
         color: item.color,
         backgroundColor: undefined
     });

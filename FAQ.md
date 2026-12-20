@@ -128,7 +128,7 @@ after them. For example, move `status` above `project` to display the status gro
 sorted alphabetically.
 
 By default, **Show colored tags first** and **Show colored properties first** can place pills with configured custom
-colors before other pills. Rainbow colors alone do not affect the order. Disable those settings when tag pills and
+colors before other pills. Folder colors alone do not affect the order. Disable those settings when tag pills and
 property groups should follow the navigation order without color priority.
 
 Enable **Settings → Notebook Navigator → File display → Properties → Show properties on separate rows** to place each

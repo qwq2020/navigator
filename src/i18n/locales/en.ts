@@ -500,60 +500,6 @@ export const STRINGS_EN = {
             moveSourcesToTrash: 'Move source notes to trash after merging',
             mergeButton: 'Merge'
         },
-        navRainbowThemes: {
-            title: 'Rainbow themes',
-            builtInHeading: 'Built-in themes',
-            customHeading: 'Custom themes',
-            noCustomThemes: 'Duplicate a built-in theme or create a new theme.',
-            newTheme: 'New theme',
-            defaultName: 'Custom theme',
-            copyName: (name: string) => `${name} copy`,
-            duplicate: 'Duplicate',
-            edit: 'Edit',
-            deleteTitle: 'Delete rainbow theme',
-            deleteMessage: (name: string) => `Delete "${name}"? Sections that use it are set to None.`,
-            builtInNames: {
-                rainbow: 'Rainbow',
-                'color-cycle': 'Color cycle',
-                pastel: 'Pastel',
-                fire: 'Fire',
-                ice: 'Ice',
-                ocean: 'Ocean',
-                forest: 'Forest',
-                sunset: 'Sunset',
-                '70s': '70s',
-                '80s': '80s'
-            }
-        },
-        navRainbowThemeEditor: {
-            newTitle: 'New rainbow theme',
-            editTitle: 'Edit rainbow theme',
-            name: 'Name',
-            transitionStyle: {
-                name: 'Transition style',
-                desc: 'Interpolation used between the colors.',
-                options: {
-                    hue: 'Hue',
-                    rgb: 'RGB'
-                }
-            },
-            consistentBrightness: {
-                name: 'Consistent brightness across hues',
-                desc: 'Interpolates brightness between the colors during hue transitions.'
-            },
-            separateDarkColors: {
-                name: 'Separate light and dark mode colors',
-                desc: 'Use different colors for light mode and dark mode.'
-            },
-            colors: 'Colors',
-            addColor: 'Add color',
-            removeColor: 'Remove color',
-            reverseColors: 'Reverse colors',
-            colorStop: (index: number) => `Color ${index}`,
-            position: 'Position',
-            preview: 'Preview',
-            previewItem: (index: number) => `Folder ${index}`
-        },
         iconPicker: {
             searchPlaceholder: 'Search icons...',
             recentlyUsedHeader: 'Recently used',
@@ -1094,14 +1040,14 @@ export const STRINGS_EN = {
             },
             navigationPane: {
                 label: 'Navigation pane',
-                description: 'Layout, appearance, file counts, collapse behavior, and rainbow colors.',
+                description: 'Layout, appearance, file counts, collapse behavior, and colors.',
                 groups: {
                     appearance: 'Appearance',
                     banner: 'Banner',
                     collapseItems: 'Collapse items',
                     dragAndDrop: 'Drag and drop',
                     fileCounts: 'File counts',
-                    rainbowColors: 'Rainbow colors'
+                    folderColors: 'Colors'
                 }
             },
             shortcutsAndRecentFiles: {
@@ -2164,54 +2110,47 @@ export const STRINGS_EN = {
                 name: 'Apply color to icons only',
                 desc: 'When enabled, custom colors are applied only to icons. When disabled, colors are applied to both icons and text labels.'
             },
-            navRainbowMode: {
-                name: 'Rainbow color mode (vault profile)',
-                desc: 'Apply rainbow colors in the navigation pane.',
-                options: {
-                    off: 'Off',
-                    textColor: 'Text color',
-                    backgroundColor: 'Background color'
+            folderColors: {
+                name: 'Colors',
+                desc: 'Give items in each section their own color. Items without a color keep their default. Colors set here stay in sync with the ones set from the right-click menu.',
+                addButton: 'Add color',
+                colorTooltip: 'Choose color',
+                removeTooltip: 'Remove color',
+                empty: 'No colors configured.'
+            },
+            folderColorSections: {
+                folders: {
+                    name: 'Folders',
+                    desc: 'Give a folder its own color. Child folders inherit the nearest parent color unless they set their own.',
+                    placeholder: 'Folder path',
+                    inputLabel: 'Folder'
+                },
+                shortcuts: {
+                    name: 'Shortcuts',
+                    desc: 'Give the item a shortcut points to its own color. Search shortcuts cannot have a color.',
+                    placeholder: 'Shortcut',
+                    inputLabel: 'Shortcut'
+                },
+                recent: {
+                    name: 'Recent items',
+                    desc: 'Give a recently opened file its own color.',
+                    placeholder: 'File path',
+                    inputLabel: 'File'
+                },
+                tags: {
+                    name: 'Tags',
+                    desc: 'Give a tag its own color.',
+                    placeholder: 'Tag',
+                    inputLabel: 'Tag'
+                },
+                properties: {
+                    name: 'Properties',
+                    desc: 'Give a property its own color.',
+                    placeholder: 'Property',
+                    inputLabel: 'Property'
                 }
             },
-            navRainbowIntensity: {
-                name: 'Color intensity (vault profile)',
-                desc: 'With background color, sets the opacity of the rainbow colors. With text color, sets how much rainbow color is mixed into the text color.'
-            },
-            navRainbowShortcuts: {
-                name: 'Shortcuts',
-                desc: 'Colors shortcuts with the selected rainbow theme.'
-            },
-            navRainbowRecentItems: {
-                name: 'Recent items',
-                desc: 'Colors recent items with the selected rainbow theme.'
-            },
-            navRainbowFolders: {
-                name: 'Folders',
-                desc: 'Colors folders with the selected rainbow theme.'
-            },
-            navRainbowFolderScope: 'Folder scope',
-            navRainbowTags: {
-                name: 'Tags',
-                desc: 'Colors tags with the selected rainbow theme.'
-            },
-            navRainbowTagScope: 'Tag scope',
-            navRainbowProperties: {
-                name: 'Properties',
-                desc: 'Colors properties with the selected rainbow theme.'
-            },
-            navRainbowPropertyScope: 'Property scope',
-            navRainbowScopeOptions: {
-                root: 'Root level',
-                child: 'Child level',
-                all: 'Every level'
-            },
-            navRainbowNoTheme: 'None',
-            navRainbowThemes: {
-                name: 'Rainbow themes',
-                desc: 'Create, edit, and delete custom rainbow themes.',
-                buttonText: 'Manage themes'
-            },
-            navRainbowCopyLightToDark: 'Copy light mode color to dark mode',
+            copyLightToDark: 'Copy light mode color to dark mode',
             collapseItems: {
                 name: 'Collapse items',
                 desc: 'Choose what the expand/collapse all button affects.',

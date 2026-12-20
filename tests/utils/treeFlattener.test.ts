@@ -236,7 +236,7 @@ describe('treeFlattener manual folder order', () => {
         expect(sorted.map(folder => folder.name)).toEqual(['Beta', 'Gamma', 'Alpha']);
     });
 
-    it('applies the manual order in rainbow sibling groups', () => {
+    it('applies the manual order in sibling groups', () => {
         const childA = createFolder('Projects/A');
         const childB = createFolder('Projects/B');
         const projects = createFolder('Projects', [childA, childB]);

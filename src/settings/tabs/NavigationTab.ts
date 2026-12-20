@@ -16,20 +16,20 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ButtonComponent, Platform, Setting } from 'obsidian';
+import { ButtonComponent, Platform, Setting, TFolder, setIcon } from 'obsidian';
 import type { SettingDefinitionItem } from 'obsidian';
 import { strings } from '../../i18n';
+import { ColorPickerModal } from '../../modals/ColorPickerModal';
 import { NavigationBannerModal } from '../../modals/NavigationBannerModal';
-import { NavRainbowThemesModal } from '../../modals/NavRainbowThemesModal';
-import { DEFAULT_SETTINGS, NAV_RAINBOW_DEFAULTS } from '../defaultSettings';
-import { NAV_RAINBOW_BUILT_IN_THEMES, findNavRainbowTheme, getNavRainbowThemeName } from '../navRainbowThemes';
-import { NAV_RAINBOW_NO_THEME, isNavRainbowColorMode, isNavRainbowScope, type NavRainbowSectionId } from '../types';
+import { DEFAULT_SETTINGS } from '../defaultSettings';
 import type { SettingsTabContext } from './SettingsTabContext';
 import { runAsyncAction } from '../../utils/async';
 import { supportsKeyboardInteractions } from '../../utils/paneLayout';
-import { buildNavRainbowThemeSwatchBackground } from '../../utils/navigationRainbow';
-import { getCurrentThemeMode } from '../../utils/themeMode';
 import { getActiveVaultProfile } from '../../utils/vaultProfiles';
+import { normalizeTagPath } from '../../utils/tagUtils';
+import { buildPropertyKeyNodeId, parsePropertyNodeId } from '../../utils/propertyTree';
+import { isFolderShortcut, isNoteShortcut, isPropertyShortcut, isTagShortcut } from '../../types/shortcuts';
+import { EntityPathInputSuggest, EntitySuggestModal, type EntitySuggestion } from '../../suggest/EntitySuggest';
 import { addSettingSyncModeToggle } from '../syncModeToggle';
 import { createDropdownDefinition, createGroupDefinition, createRenderDefinition, createToggleDefinition } from '../nativeSettingControls';
 import { formatPixelSliderValue, formatSecondsSliderValue, renderSliderSetting } from './SliderSetting';
@@ -142,56 +142,17 @@ export function createNavigationPaneSettingDefinitions(context: SettingsTabConte
                       })
                   ])
               ]),
-        createGroupDefinition(strings.settings.pages.navigationPane.groups.rainbowColors, [
-            createRenderDefinition({
-                name: strings.settings.items.navRainbowMode.name,
-                desc: strings.settings.items.navRainbowMode.desc,
-                aliases: Object.values(strings.settings.items.navRainbowMode.options),
-                render: setting => renderNavRainbowModeSetting(setting, context)
-            }),
-            createRenderDefinition({
-                name: strings.settings.items.navRainbowIntensity.name,
-                desc: strings.settings.items.navRainbowIntensity.desc,
-                visible: () => getActiveVaultProfile(plugin.settings).navRainbow.mode !== 'none',
-                render: setting => renderNavRainbowIntensitySetting(setting, context)
-            }),
-            createRenderDefinition({
-                name: strings.settings.items.navRainbowShortcuts.name,
-                desc: strings.settings.items.navRainbowShortcuts.desc,
-                visible: () => getActiveVaultProfile(plugin.settings).navRainbow.mode !== 'none',
-                render: setting => renderNavRainbowSectionSetting(setting, context, 'shortcuts')
-            }),
-            createRenderDefinition({
-                name: strings.settings.items.navRainbowRecentItems.name,
-                desc: strings.settings.items.navRainbowRecentItems.desc,
-                visible: () => getActiveVaultProfile(plugin.settings).navRainbow.mode !== 'none',
-                render: setting => renderNavRainbowSectionSetting(setting, context, 'recent')
-            }),
-            createRenderDefinition({
-                name: strings.settings.items.navRainbowFolders.name,
-                desc: strings.settings.items.navRainbowFolders.desc,
-                visible: () => getActiveVaultProfile(plugin.settings).navRainbow.mode !== 'none',
-                render: setting => renderNavRainbowSectionSetting(setting, context, 'folders')
-            }),
-            createRenderDefinition({
-                name: strings.settings.items.navRainbowTags.name,
-                desc: strings.settings.items.navRainbowTags.desc,
-                visible: () => getActiveVaultProfile(plugin.settings).navRainbow.mode !== 'none',
-                render: setting => renderNavRainbowSectionSetting(setting, context, 'tags')
-            }),
-            createRenderDefinition({
-                name: strings.settings.items.navRainbowProperties.name,
-                desc: strings.settings.items.navRainbowProperties.desc,
-                visible: () => getActiveVaultProfile(plugin.settings).navRainbow.mode !== 'none',
-                render: setting => renderNavRainbowSectionSetting(setting, context, 'properties')
-            }),
-            createRenderDefinition({
-                name: strings.settings.items.navRainbowThemes.name,
-                desc: strings.settings.items.navRainbowThemes.desc,
-                visible: () => getActiveVaultProfile(plugin.settings).navRainbow.mode !== 'none',
-                render: setting => renderNavRainbowThemesSetting(setting, context)
-            })
-        ]),
+        createGroupDefinition(
+            strings.settings.pages.navigationPane.groups.folderColors,
+            COLOR_SECTION_IDS.map(section =>
+                createRenderDefinition({
+                    name: strings.settings.items.folderColorSections[section].name,
+                    desc: strings.settings.items.folderColorSections[section].desc,
+                    aliases: [strings.settings.items.folderColors.name, strings.settings.items.folderColors.addButton],
+                    render: setting => renderColorListSetting(setting, context, createColorListConfig(section, context))
+                })
+            )
+        ),
         createGroupDefinition(strings.settings.pages.navigationPane.groups.fileCounts, [
             createToggleDefinition('showNoteCount', {
                 name: strings.settings.items.showFileCount.name,
@@ -441,139 +402,270 @@ function renderNavItemHeightScaleTextSetting(setting: Setting, context: Settings
     addSettingSyncModeToggle({ setting, plugin, settingId: 'navItemHeightScaleText' });
 }
 
-function renderNavRainbowModeSetting(setting: Setting, context: SettingsTabContext): void {
-    const { plugin } = context;
+const DEFAULT_COLOR = '#7c6cf0';
 
-    setting
-        .setName(strings.settings.items.navRainbowMode.name)
-        .setDesc(strings.settings.items.navRainbowMode.desc)
-        .addDropdown(dropdown =>
-            dropdown
-                .addOption('none', strings.settings.items.navRainbowMode.options.off)
-                .addOption('foreground', strings.settings.items.navRainbowMode.options.textColor)
-                .addOption('background', strings.settings.items.navRainbowMode.options.backgroundColor)
-                .setValue(getActiveVaultProfile(plugin.settings).navRainbow.mode)
-                .onChange(async value => {
-                    if (!isNavRainbowColorMode(value)) {
-                        return;
-                    }
+type ColorSectionId = 'folders' | 'shortcuts' | 'recent' | 'tags' | 'properties';
+const COLOR_SECTION_IDS: readonly ColorSectionId[] = ['folders', 'shortcuts', 'recent', 'tags', 'properties'];
 
-                    const activeProfile = getActiveVaultProfile(plugin.settings);
-                    activeProfile.navRainbow = { ...activeProfile.navRainbow, mode: value };
-                    context.refreshSettingsDomState();
-                    await plugin.saveSettingsAndUpdate();
-                })
-        );
+function parsePropertyKeyLabel(nodeId: string): string {
+    return parsePropertyNodeId(nodeId)?.key ?? nodeId;
 }
 
-function renderNavRainbowIntensitySetting(setting: Setting, context: SettingsTabContext): void {
-    const { plugin } = context;
+interface ColorEntry {
+    key: string;
+    color: string;
+    label: string;
+}
 
-    renderSliderSetting(setting, {
-        name: strings.settings.items.navRainbowIntensity.name,
-        desc: strings.settings.items.navRainbowIntensity.desc,
-        value: getActiveVaultProfile(plugin.settings).navRainbow.intensity,
-        defaultValue: NAV_RAINBOW_DEFAULTS.intensity,
-        min: 0,
-        max: 100,
-        step: 5,
-        formatValue: value => `${value}%`,
-        onChange: async value => {
-            const activeProfile = getActiveVaultProfile(plugin.settings);
-            activeProfile.navRainbow = { ...activeProfile.navRainbow, intensity: value };
-            await plugin.saveSettingsAndUpdate();
+interface ColorListConfig {
+    section: ColorSectionId;
+    getSuggestions: () => EntitySuggestion[];
+    getEntries: () => ColorEntry[];
+    setColor: (key: string, color: string) => Promise<void>;
+    removeColor: (key: string) => Promise<void>;
+}
+
+function coloredEntries(record: Record<string, string> | undefined, label: (key: string) => string): ColorEntry[] {
+    return Object.entries(record ?? {})
+        .filter(([, color]) => typeof color === 'string' && color.trim().length > 0)
+        .map(([key, color]) => ({ key, color, label: label(key) }));
+}
+
+type ShortcutColorRecord = 'folderColors' | 'fileColors' | 'tagColors' | 'propertyColors';
+
+function createColorListConfig(section: ColorSectionId, context: SettingsTabContext): ColorListConfig {
+    const { app, plugin } = context;
+    const settings = plugin.settings;
+    const requireMetadata = () => {
+        const service = plugin.metadataService;
+        if (!service) {
+            throw new Error('Metadata service is not available');
         }
-    });
-}
+        return service;
+    };
 
-/** Renders a section's theme dropdown and swatch; the folder, tag and property rows add a level scope dropdown between them. */
-function renderNavRainbowSectionSetting(setting: Setting, context: SettingsTabContext, section: NavRainbowSectionId): void {
-    const { plugin } = context;
-    const sectionStrings = {
-        shortcuts: strings.settings.items.navRainbowShortcuts,
-        recent: strings.settings.items.navRainbowRecentItems,
-        folders: strings.settings.items.navRainbowFolders,
-        tags: strings.settings.items.navRainbowTags,
-        properties: strings.settings.items.navRainbowProperties
-    }[section];
+    if (section === 'folders') {
+        return {
+            section,
+            getSuggestions: () =>
+                app.vault
+                    .getAllLoadedFiles()
+                    .filter((file): file is TFolder => file instanceof TFolder)
+                    .map(folder => {
+                        const key = folder.path || '/';
+                        return { key, label: key };
+                    }),
+            getEntries: () => coloredEntries(settings.folderColors, key => key),
+            setColor: async (key, color) => requireMetadata().setFolderColor(key, color),
+            removeColor: async key => requireMetadata().removeFolderColor(key)
+        };
+    }
 
-    setting.setName(sectionStrings.name).setDesc(sectionStrings.desc);
-    const swatchEl = createDiv({ cls: 'nn-rainbow-theme-swatch nn-rainbow-section-swatch' });
-    const renderSwatch = (): void => {
-        const theme = findNavRainbowTheme(
-            plugin.settings.navRainbowThemes,
-            getActiveVaultProfile(plugin.settings).navRainbow[section].theme
-        );
-        // Hidden rather than removed for no theme, so the swatches and dropdowns stay aligned between rows
-        swatchEl.toggleClass('nn-rainbow-section-swatch-empty', theme === null);
-        if (theme) {
-            swatchEl.style.setProperty('background-image', buildNavRainbowThemeSwatchBackground(theme, getCurrentThemeMode() === 'dark'));
+    if (section === 'recent') {
+        return {
+            section,
+            getSuggestions: () => app.vault.getFiles().map(file => ({ key: file.path, label: file.path })),
+            getEntries: () => coloredEntries(settings.fileColors, key => key),
+            setColor: async (key, color) => requireMetadata().setFileColor(key, color),
+            removeColor: async key => requireMetadata().removeFileColor(key)
+        };
+    }
+
+    if (section === 'tags') {
+        const cacheWithTags = app.metadataCache as typeof app.metadataCache & { getTags?: () => Record<string, number> };
+        const tagKeys = Object.keys(cacheWithTags.getTags?.() ?? {});
+        return {
+            section,
+            getSuggestions: () => tagKeys.flatMap(tag => {
+                const key = normalizeTagPath(tag);
+                return key ? [{ key, label: tag }] : [];
+            }),
+            getEntries: () => coloredEntries(settings.tagColors, key => `#${key}`),
+            setColor: async (key, color) => requireMetadata().setTagColor(key, color),
+            removeColor: async key => requireMetadata().removeTagColor(key)
+        };
+    }
+
+    if (section === 'properties') {
+        const propertyKeys = getActiveVaultProfile(settings).propertyKeys;
+        return {
+            section,
+            getSuggestions: () =>
+                propertyKeys.map(entry => {
+                    const key = buildPropertyKeyNodeId(entry.key);
+                    return { key, label: entry.key };
+                }),
+            getEntries: () => coloredEntries(settings.propertyColors, key => parsePropertyKeyLabel(key)),
+            setColor: async (key, color) => requireMetadata().setPropertyColor(key, color),
+            removeColor: async key => requireMetadata().removePropertyColor(key)
+        };
+    }
+
+    // Shortcuts: the editable target is the item a shortcut points to. Search shortcuts have no color field.
+    const targets = new Map<string, { key: string; label: string; record: ShortcutColorRecord }>();
+    for (const shortcut of getActiveVaultProfile(settings).shortcuts) {
+        if (isFolderShortcut(shortcut)) {
+            const key = shortcut.path || '/';
+            targets.set(key, { key, label: shortcut.alias || key, record: 'folderColors' });
+        } else if (isNoteShortcut(shortcut)) {
+            targets.set(shortcut.path, {
+                key: shortcut.path,
+                label: shortcut.alias || shortcut.path.split('/').pop() || shortcut.path,
+                record: 'fileColors'
+            });
+        } else if (isTagShortcut(shortcut)) {
+            const key = normalizeTagPath(shortcut.tagPath);
+            if (key) {
+                targets.set(key, { key, label: shortcut.alias || `#${key}`, record: 'tagColors' });
+            }
+        } else if (isPropertyShortcut(shortcut)) {
+            targets.set(shortcut.nodeId, {
+                key: shortcut.nodeId,
+                label: shortcut.alias || parsePropertyKeyLabel(shortcut.nodeId),
+                record: 'propertyColors'
+            });
+        }
+    }
+    const recordFor = (key: string): Record<string, string> | undefined => {
+        const recordKey = targets.get(key)?.record;
+        return recordKey ? settings[recordKey] : undefined;
+    };
+    const applyShortcutColor = async (key: string, color: string | null): Promise<void> => {
+        const target = targets.get(key);
+        if (!target) {
+            return;
+        }
+        switch (target.record) {
+            case 'folderColors':
+                return color === null ? requireMetadata().removeFolderColor(key) : requireMetadata().setFolderColor(key, color);
+            case 'fileColors':
+                return color === null ? requireMetadata().removeFileColor(key) : requireMetadata().setFileColor(key, color);
+            case 'tagColors':
+                return color === null ? requireMetadata().removeTagColor(key) : requireMetadata().setTagColor(key, color);
+            case 'propertyColors':
+                return color === null ? requireMetadata().removePropertyColor(key) : requireMetadata().setPropertyColor(key, color);
         }
     };
 
-    setting.addDropdown(dropdown => {
-        // Theme manager edits change the custom themes while the settings tab stays open, so options rebuild on each settings update
-        const rebuildOptions = (): void => {
-            dropdown.selectEl.empty();
-            dropdown.addOption(NAV_RAINBOW_NO_THEME, strings.settings.items.navRainbowNoTheme);
-            [...NAV_RAINBOW_BUILT_IN_THEMES, ...plugin.settings.navRainbowThemes].forEach(theme => {
-                dropdown.addOption(theme.id, getNavRainbowThemeName(theme));
+    return {
+        section,
+        getSuggestions: () => [...targets.values()].map(target => ({ key: target.key, label: target.label })),
+        getEntries: () =>
+            [...targets.values()]
+                .map(target => ({ key: target.key, color: recordFor(target.key)?.[target.key] ?? '', label: target.label }))
+                .filter(entry => entry.color.trim().length > 0),
+        setColor: async (key, color) => applyShortcutColor(key, color),
+        removeColor: async key => applyShortcutColor(key, null)
+    };
+}
+
+function renderColorListSetting(setting: Setting, context: SettingsTabContext, config: ColorListConfig): void {
+    const { app, plugin } = context;
+    const common = strings.settings.items.folderColors;
+    const labels = strings.settings.items.folderColorSections[config.section];
+    setting.setName(labels.name).setDesc(labels.desc);
+    setting.settingEl.addClass('nn-folder-color-setting');
+
+    // Full-width child of the setting row: rows reach the right edge and the add button stays in the control column,
+    // aligned with the description on the first line.
+    const listEl = setting.settingEl.createDiv({ cls: 'nn-folder-color-list' });
+    const rowsEl = listEl.createDiv({ cls: 'nn-folder-color-rows' });
+
+    const renderRows = (): void => {
+        rowsEl.empty();
+        const suggestions = config.getSuggestions();
+        const labelByKey = new Map(suggestions.map(suggestion => [suggestion.key, suggestion.label]));
+        const entries = config.getEntries();
+
+        if (entries.length === 0) {
+            rowsEl.createDiv({ cls: 'nn-folder-color-empty', text: common.empty });
+            return;
+        }
+
+        for (const entry of entries) {
+            const rowEl = rowsEl.createDiv({ cls: 'nn-folder-color-row' });
+
+            const targetInput = rowEl.createEl('input', {
+                cls: 'nn-folder-color-folder-input',
+                attr: {
+                    type: 'text',
+                    placeholder: labels.placeholder,
+                    'aria-label': labels.inputLabel
+                }
             });
-            dropdown.setValue(getActiveVaultProfile(plugin.settings).navRainbow[section].theme);
-            renderSwatch();
-        };
-
-        dropdown.onChange(value => {
-            const activeProfile = getActiveVaultProfile(plugin.settings);
-            activeProfile.navRainbow = {
-                ...activeProfile.navRainbow,
-                [section]: { ...activeProfile.navRainbow[section], theme: value }
-            };
-            renderSwatch();
-            runAsyncAction(() => plugin.saveSettingsAndUpdate());
-        });
-
-        rebuildOptions();
-        context.registerSettingsUpdateListener(`navigation-rainbow-theme-${section}`, rebuildOptions);
-    });
-
-    if (section === 'folders' || section === 'tags' || section === 'properties') {
-        const scopeLabel = {
-            folders: strings.settings.items.navRainbowFolderScope,
-            tags: strings.settings.items.navRainbowTagScope,
-            properties: strings.settings.items.navRainbowPropertyScope
-        }[section];
-        const scopeOptions = strings.settings.items.navRainbowScopeOptions;
-        setting.addDropdown(dropdown => {
-            dropdown.selectEl.setAttribute('aria-label', scopeLabel);
-            dropdown
-                .addOption('root', scopeOptions.root)
-                .addOption('child', scopeOptions.child)
-                .addOption('all', scopeOptions.all)
-                .setValue(getActiveVaultProfile(plugin.settings).navRainbow[section].scope)
-                .onChange(value => {
-                    if (!isNavRainbowScope(value)) {
-                        return;
+            targetInput.value = labelByKey.get(entry.key) ?? entry.key;
+            targetInput.addEventListener('change', () => renderRows());
+            const suggest = new EntityPathInputSuggest(app, targetInput, suggestions, newKey => {
+                runAsyncAction(async () => {
+                    if (newKey !== entry.key) {
+                        await config.removeColor(entry.key);
+                        await config.setColor(newKey, entry.color);
                     }
-                    const activeProfile = getActiveVaultProfile(plugin.settings);
-                    activeProfile.navRainbow = {
-                        ...activeProfile.navRainbow,
-                        [section]: { ...activeProfile.navRainbow[section], scope: value }
-                    };
-                    runAsyncAction(() => plugin.saveSettingsAndUpdate());
+                    renderRows();
                 });
-        });
-    }
+            });
+            targetInput.addEventListener('click', () => suggest.open());
 
-    // Last in the row, so the swatches of all sections line up at the right edge
-    setting.controlEl.appendChild(swatchEl);
-}
+            const colorButton = rowEl.createEl('button', {
+                cls: 'nn-setting-color-swatch-button nn-folder-color-button',
+                attr: { type: 'button', 'aria-label': common.colorTooltip, title: common.colorTooltip }
+            });
+            const swatchEl = colorButton.createDiv({ cls: 'nn-setting-color-swatch' });
+            swatchEl.style.backgroundColor = entry.color;
+            colorButton.addEventListener('click', () => {
+                const metadataService = plugin.metadataService;
+                if (!metadataService) {
+                    return;
+                }
 
-function renderNavRainbowThemesSetting(setting: Setting, context: SettingsTabContext): void {
+                new ColorPickerModal(app, {
+                    title: `${common.colorTooltip}: ${labelByKey.get(entry.key) ?? entry.key}`,
+                    initialColor: entry.color || null,
+                    settingsProvider: metadataService.getSettingsProvider(),
+                    onChooseColor: async color => {
+                        if (typeof color === 'string' && color.trim()) {
+                            await config.setColor(entry.key, color.trim());
+                        } else {
+                            await config.removeColor(entry.key);
+                        }
+                        renderRows();
+                    }
+                }).open();
+            });
+
+            const removeButton = rowEl.createEl('button', {
+                cls: 'clickable-icon nn-folder-color-remove',
+                attr: { type: 'button', 'aria-label': common.removeTooltip, title: common.removeTooltip }
+            });
+            setIcon(removeButton, 'trash-2');
+            removeButton.addEventListener('click', () => {
+                runAsyncAction(async () => {
+                    await config.removeColor(entry.key);
+                    renderRows();
+                });
+            });
+        }
+    };
+
     setting.addButton(button => {
-        button.setButtonText(strings.settings.items.navRainbowThemes.buttonText);
+        button.setButtonText(common.addButton);
         button.onClick(() => {
-            new NavRainbowThemesModal(context.app, context.plugin).open();
+            const suggestions = config.getSuggestions();
+            if (suggestions.length === 0) {
+                return;
+            }
+            new EntitySuggestModal(app, suggestions, key => {
+                runAsyncAction(async () => {
+                    await config.setColor(key, DEFAULT_COLOR);
+                    renderRows();
+                });
+            }).open();
         });
     });
+
+    const listenerId = `color-list-${config.section}`;
+    context.registerSettingsUpdateListener(listenerId, renderRows);
+    context.registerSettingsRenderCleanup(() => context.unregisterSettingsUpdateListener(listenerId));
+    renderRows();
 }
+

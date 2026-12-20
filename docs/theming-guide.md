@@ -163,7 +163,7 @@ decoration also applies to list pane titles, breadcrumbs, and folder group heade
 | `--nn-theme-navitem-name-color` | `var(--nn-theme-foreground)` | Item name color |
 | `--nn-theme-navitem-file-name-color` | `var(--nn-theme-navitem-name-color)` | File shortcut and recent file name color |
 | `--nn-theme-navitem-name-font-weight` | `400` | Item name font weight |
-| `--nn-theme-navitem-custom-color-name-font-weight` | `600` | Font weight for custom or rainbow-colored text |
+| `--nn-theme-navitem-custom-color-name-font-weight` | `600` | Font weight for custom-colored text |
 | `--nn-theme-navitem-folder-note-name-decoration` | `underline` | Text decoration for folder note names |
 | `--nn-theme-navitem-folder-note-name-hover-decoration` | `underline` | Text decoration when hovering folder note names |
 | `--nn-theme-navitem-border-radius` | `4px` | Item corner radius (0-14px) |

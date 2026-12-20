@@ -16,14 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { NAV_RAINBOW_DEFAULTS } from '../settings/defaultSettings';
-import { findNavRainbowTheme } from '../settings/navRainbowThemes';
 import {
-    NAV_RAINBOW_NO_THEME,
-    isNavRainbowColorMode,
-    isNavRainbowScope,
-    type NavRainbowScope,
-    type NavRainbowSettings,
     type NotebookNavigatorSettings,
     type VaultProfile,
     type VaultProfilePropertyKey
@@ -66,7 +59,6 @@ interface VaultProfileInitOptions {
     navigationBanner?: string | null;
     propertyKeys?: VaultProfilePropertyKey[];
     shortcuts?: ShortcutEntry[];
-    navRainbow?: NavRainbowSettings;
 }
 
 // Hidden folder pattern rules (all patterns must be absolute with a leading "/"):
@@ -279,87 +271,6 @@ const clonePropertyKeyEntry = (entry: VaultProfilePropertyKey): VaultProfileProp
         showInNavigation: entry.showInNavigation,
         showInList: entry.showInList,
         showInFileMenu: entry.showInFileMenu
-    };
-};
-
-export const cloneNavRainbowSettings = (settings: NavRainbowSettings): NavRainbowSettings => {
-    return {
-        mode: settings.mode,
-        intensity: settings.intensity,
-        shortcuts: { ...settings.shortcuts },
-        recent: { ...settings.recent },
-        folders: { ...settings.folders },
-        tags: { ...settings.tags },
-        properties: { ...settings.properties }
-    };
-};
-
-export const areNavRainbowSettingsEqual = (previous?: NavRainbowSettings | null, next?: NavRainbowSettings | null): boolean => {
-    if (previous === next) {
-        return true;
-    }
-    if (!previous || !next) {
-        return false;
-    }
-
-    return (
-        previous.mode === next.mode &&
-        previous.intensity === next.intensity &&
-        previous.shortcuts.theme === next.shortcuts.theme &&
-        previous.recent.theme === next.recent.theme &&
-        previous.folders.theme === next.folders.theme &&
-        previous.folders.scope === next.folders.scope &&
-        previous.tags.theme === next.tags.theme &&
-        previous.tags.scope === next.tags.scope &&
-        previous.properties.theme === next.properties.theme &&
-        previous.properties.scope === next.properties.scope
-    );
-};
-
-/**
- * Normalizes a section's theme id. Without `isThemeAvailable` any non-empty id is kept, so copying a profile
- * keeps custom theme ids; ensureVaultProfiles passes the library check, turning ids of deleted themes into no theme.
- */
-const normalizeNavRainbowSectionTheme = (value: unknown, fallback: string, isThemeAvailable?: (id: string) => boolean): string => {
-    const section = isRecord(value) ? value : null;
-    const theme = typeof section?.theme === 'string' ? section.theme.trim() : '';
-    if (!theme) {
-        return fallback;
-    }
-    if (!isThemeAvailable || isThemeAvailable(theme)) {
-        return theme;
-    }
-    return NAV_RAINBOW_NO_THEME;
-};
-
-const normalizeNavRainbowSettings = (value: unknown, isThemeAvailable?: (id: string) => boolean): NavRainbowSettings => {
-    const defaults = NAV_RAINBOW_DEFAULTS;
-    const navRainbow = isRecord(value) ? value : null;
-    const theme = (section: unknown, fallback: string) => normalizeNavRainbowSectionTheme(section, fallback, isThemeAvailable);
-    const scope = (section: unknown, fallback: NavRainbowScope): NavRainbowScope =>
-        isRecord(section) && isNavRainbowScope(section.scope) ? section.scope : fallback;
-
-    const intensity = navRainbow?.intensity;
-    return {
-        mode: isNavRainbowColorMode(navRainbow?.mode) ? navRainbow.mode : defaults.mode,
-        intensity:
-            typeof intensity === 'number' && Number.isFinite(intensity)
-                ? Math.min(100, Math.max(0, Math.round(intensity)))
-                : defaults.intensity,
-        shortcuts: { theme: theme(navRainbow?.shortcuts, defaults.shortcuts.theme) },
-        recent: { theme: theme(navRainbow?.recent, defaults.recent.theme) },
-        folders: {
-            theme: theme(navRainbow?.folders, defaults.folders.theme),
-            scope: scope(navRainbow?.folders, defaults.folders.scope)
-        },
-        tags: {
-            theme: theme(navRainbow?.tags, defaults.tags.theme),
-            scope: scope(navRainbow?.tags, defaults.tags.scope)
-        },
-        properties: {
-            theme: theme(navRainbow?.properties, defaults.properties.theme),
-            scope: scope(navRainbow?.properties, defaults.properties.scope)
-        }
     };
 };
 
@@ -621,8 +532,7 @@ export function createVaultProfile(name: string, options: VaultProfileInitOption
         navigationBanner:
             typeof options.navigationBanner === 'string' && options.navigationBanner.length > 0 ? options.navigationBanner : null,
         propertyKeys: clonePropertyKeys(options.propertyKeys),
-        shortcuts: cloneShortcuts(options.shortcuts),
-        navRainbow: normalizeNavRainbowSettings(options.navRainbow)
+        shortcuts: cloneShortcuts(options.shortcuts)
     };
 }
 
@@ -645,8 +555,7 @@ function createVaultProfileFromTemplate(name: string, template: VaultProfileTemp
         fileVisibility: source?.fileVisibility ?? template.fallbackFileVisibility,
         navigationBanner: source?.navigationBanner,
         propertyKeys: source?.propertyKeys,
-        shortcuts: source?.shortcuts,
-        navRainbow: source?.navRainbow
+        shortcuts: source?.shortcuts
     });
 }
 
@@ -807,7 +716,6 @@ export function ensureVaultProfiles(settings: NotebookNavigatorSettings): void {
         );
     }
 
-    const isThemeAvailable = (id: string) => findNavRainbowTheme(settings.navRainbowThemes, id) !== null;
     settings.vaultProfiles.forEach(profile => {
         const profileRecord = isRecord(profile) ? profile : null;
         if (profileRecord) {
@@ -850,7 +758,6 @@ export function ensureVaultProfiles(settings: NotebookNavigatorSettings): void {
             typeof profile.navigationBanner === 'string' && profile.navigationBanner.length > 0 ? profile.navigationBanner : null;
         profile.propertyKeys = clonePropertyKeys(profile.propertyKeys);
         profile.shortcuts = cloneShortcuts(profile.shortcuts);
-        profile.navRainbow = normalizeNavRainbowSettings(profile.navRainbow, isThemeAvailable);
     });
 
     const hasActiveProfile = settings.vaultProfiles.some(profile => profile.id === settings.vaultProfile);
@@ -926,10 +833,6 @@ export function setActivePropertyFields(settings: NotebookNavigatorSettings, pro
 
 export function getActiveFileVisibility(settings: NotebookNavigatorSettings): FileVisibility {
     return getActiveVaultProfile(settings).fileVisibility;
-}
-
-export function getActiveNavRainbowSettings(settings: NotebookNavigatorSettings): NavRainbowSettings {
-    return getActiveVaultProfile(settings).navRainbow;
 }
 
 export function hasHiddenTagMatch(settings: NotebookNavigatorSettings, normalizedPath: string): boolean {

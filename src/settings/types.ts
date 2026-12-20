@@ -228,64 +228,6 @@ export function isTagSourceSetting(value: unknown): value is TagSourceSetting {
 /** Scope of items that button actions affect */
 export type ItemScope = 'all' | 'folders-only' | 'tags-only' | 'properties-only';
 
-export type NavRainbowColorMode = 'none' | 'foreground' | 'background';
-
-export function isNavRainbowColorMode(value: unknown): value is NavRainbowColorMode {
-    return value === 'none' || value === 'foreground' || value === 'background';
-}
-
-export type NavRainbowScope = 'root' | 'child' | 'all';
-
-export function isNavRainbowScope(value: unknown): value is NavRainbowScope {
-    return value === 'root' || value === 'child' || value === 'all';
-}
-
-export type NavRainbowTransitionStyle = 'hue' | 'rgb';
-
-export function isNavRainbowTransitionStyle(value: unknown): value is NavRainbowTransitionStyle {
-    return value === 'hue' || value === 'rgb';
-}
-
-export interface NavRainbowColorStop {
-    color: string;
-    /** Percent along the gradient, 0-100. */
-    position: number;
-}
-
-export interface NavRainbowTheme {
-    id: string;
-    name: string;
-    /** Light mode stops, also used in dark mode when `separateDarkStops` is off. Sorted by position, at least two. */
-    stops: NavRainbowColorStop[];
-    /** Dark mode stops, used only when `separateDarkStops` is on. Sorted by position, at least two. */
-    darkStops: NavRainbowColorStop[];
-    separateDarkStops: boolean;
-    transitionStyle: NavRainbowTransitionStyle;
-    /** Keeps brightness interpolating evenly between stops; applies only to `hue` transitions. */
-    consistentBrightness: boolean;
-}
-
-/** Section theme value that turns rainbow colors off for the section. */
-export const NAV_RAINBOW_NO_THEME = 'none';
-
-export interface NavRainbowSectionSettings {
-    /** A built-in or custom theme id, or `NAV_RAINBOW_NO_THEME`. */
-    theme: string;
-}
-
-export interface NavRainbowSettings {
-    mode: NavRainbowColorMode;
-    /** 0-100: background opacity in background mode, share of rainbow color mixed into the text color in text mode. */
-    intensity: number;
-    shortcuts: NavRainbowSectionSettings;
-    recent: NavRainbowSectionSettings;
-    folders: NavRainbowSectionSettings & { scope: NavRainbowScope };
-    tags: NavRainbowSectionSettings & { scope: NavRainbowScope };
-    properties: NavRainbowSectionSettings & { scope: NavRainbowScope };
-}
-
-export type NavRainbowSectionId = 'shortcuts' | 'recent' | 'folders' | 'tags' | 'properties';
-
 /** Modifier key used for multi-select operations */
 export type MultiSelectModifier = 'cmdCtrl' | 'optionAlt';
 
@@ -669,7 +611,6 @@ export interface VaultProfile {
     hiddenFileProperties: string[];
     navigationBanner: string | null;
     shortcuts: ShortcutEntry[];
-    navRainbow: NavRainbowSettings;
 }
 
 /**
@@ -679,8 +620,6 @@ export interface VaultProfile {
 export interface NotebookNavigatorSettings {
     vaultProfiles: VaultProfile[];
     vaultProfile: string;
-    /** Custom rainbow themes shared by every vault profile; built-in themes live in code. */
-    navRainbowThemes: NavRainbowTheme[];
     vaultTitle: VaultTitleOption;
     syncModes: Record<SyncModeSettingId, SettingSyncMode>;
 

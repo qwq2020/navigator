@@ -498,60 +498,6 @@ export const STRINGS_ZH_CN = {
             moveSourcesToTrash: '合并后将源笔记移至回收站',
             mergeButton: '合并'
         },
-        navRainbowThemes: {
-            title: '彩虹主题',
-            builtInHeading: '内置主题',
-            customHeading: '自定义主题',
-            noCustomThemes: '复制内置主题或新建主题。',
-            newTheme: '新建主题',
-            defaultName: '自定义主题',
-            copyName: (name: string) => `${name} 副本`,
-            duplicate: '复制',
-            edit: '编辑',
-            deleteTitle: '删除彩虹主题',
-            deleteMessage: (name: string) => `删除“${name}”？使用此主题的分区将设为“无”。`,
-            builtInNames: {
-                rainbow: '彩虹',
-                'color-cycle': '色彩循环',
-                pastel: '粉彩',
-                fire: '火焰',
-                ice: '冰霜',
-                ocean: '海洋',
-                forest: '森林',
-                sunset: '日落',
-                '70s': '70年代',
-                '80s': '80年代'
-            }
-        },
-        navRainbowThemeEditor: {
-            newTitle: '新建彩虹主题',
-            editTitle: '编辑彩虹主题',
-            name: '名称',
-            transitionStyle: {
-                name: '过渡样式',
-                desc: '颜色之间使用的插值。',
-                options: {
-                    hue: '色相',
-                    rgb: 'RGB'
-                }
-            },
-            consistentBrightness: {
-                name: '色相间一致的亮度',
-                desc: '在色相过渡期间在各颜色之间插值亮度。'
-            },
-            separateDarkColors: {
-                name: '分别设置浅色和深色模式颜色',
-                desc: '为浅色模式和深色模式使用不同的颜色。'
-            },
-            colors: '颜色',
-            addColor: '添加颜色',
-            removeColor: '移除颜色',
-            reverseColors: '反转颜色顺序',
-            colorStop: (index: number) => `颜色 ${index}`,
-            position: '位置',
-            preview: '预览',
-            previewItem: (index: number) => `文件夹 ${index}`
-        },
         iconPicker: {
             searchPlaceholder: '搜索图标...',
             recentlyUsedHeader: '最近使用',
@@ -1091,14 +1037,14 @@ export const STRINGS_ZH_CN = {
             },
             navigationPane: {
                 label: '导航窗格',
-                description: '布局、外观、文件数量、折叠行为和彩虹颜色。',
+                description: '布局、外观、文件数量、折叠行为和颜色。',
                 groups: {
                     appearance: '外观',
                     banner: '横幅',
                     collapseItems: '折叠项目',
                     dragAndDrop: '拖放',
                     fileCounts: '文件数',
-                    rainbowColors: '彩虹颜色'
+                    folderColors: '颜色'
                 }
             },
             shortcutsAndRecentFiles: {
@@ -2157,54 +2103,47 @@ export const STRINGS_ZH_CN = {
                 name: '仅对图标应用颜色',
                 desc: '启用时，自定义颜色仅应用于图标。禁用时，颜色将同时应用于图标和文本标签。'
             },
-            navRainbowMode: {
-                name: '彩虹颜色模式（仓库配置文件）',
-                desc: '在导航窗格中应用彩虹颜色。',
-                options: {
-                    off: '关闭',
-                    textColor: '文字颜色',
-                    backgroundColor: '背景颜色'
+            folderColors: {
+                name: '颜色',
+                desc: '为每个分区的项目单独指定颜色，未设置的项目保持原样。此处与项目右键设置的颜色同步。',
+                addButton: '添加颜色',
+                colorTooltip: '选择颜色',
+                removeTooltip: '删除颜色',
+                empty: '尚未添加颜色。'
+            },
+            folderColorSections: {
+                folders: {
+                    name: '文件夹',
+                    desc: '为文件夹指定颜色。子文件夹会沿用最近父文件夹的颜色，除非单独设置。',
+                    placeholder: '文件夹路径',
+                    inputLabel: '文件夹'
+                },
+                shortcuts: {
+                    name: '快捷方式',
+                    desc: '为快捷方式指向的项目指定颜色。搜索型快捷方式不支持颜色。',
+                    placeholder: '快捷方式',
+                    inputLabel: '快捷方式'
+                },
+                recent: {
+                    name: '最近项目',
+                    desc: '为最近打开的文件指定颜色。',
+                    placeholder: '文件路径',
+                    inputLabel: '文件'
+                },
+                tags: {
+                    name: '标签',
+                    desc: '为标签指定颜色。',
+                    placeholder: '标签',
+                    inputLabel: '标签'
+                },
+                properties: {
+                    name: '属性',
+                    desc: '为属性指定颜色。',
+                    placeholder: '属性',
+                    inputLabel: '属性'
                 }
             },
-            navRainbowIntensity: {
-                name: '颜色强度（仓库配置文件）',
-                desc: '使用背景颜色时，设置彩虹颜色的不透明度。使用文字颜色时，设置混入文字颜色的彩虹颜色比例。'
-            },
-            navRainbowShortcuts: {
-                name: '快捷方式',
-                desc: '使用所选彩虹主题为快捷方式着色。'
-            },
-            navRainbowRecentItems: {
-                name: '最近项目',
-                desc: '使用所选彩虹主题为最近项目着色。'
-            },
-            navRainbowFolders: {
-                name: '文件夹',
-                desc: '使用所选彩虹主题为文件夹着色。'
-            },
-            navRainbowFolderScope: '文件夹范围',
-            navRainbowTags: {
-                name: '标签',
-                desc: '使用所选彩虹主题为标签着色。'
-            },
-            navRainbowTagScope: '标签范围',
-            navRainbowProperties: {
-                name: '属性',
-                desc: '使用所选彩虹主题为属性着色。'
-            },
-            navRainbowPropertyScope: '属性范围',
-            navRainbowScopeOptions: {
-                root: '根级别',
-                child: '子级别',
-                all: '每个级别'
-            },
-            navRainbowNoTheme: '无',
-            navRainbowThemes: {
-                name: '彩虹主题',
-                desc: '创建、编辑和删除自定义彩虹主题。',
-                buttonText: '管理主题'
-            },
-            navRainbowCopyLightToDark: '将浅色模式颜色复制到深色模式', // (English: Copy light mode color to dark mode)
+            copyLightToDark: '将浅色模式颜色复制到深色模式',
             collapseItems: {
                 name: '折叠项目',
                 desc: '选择展开/折叠全部按钮影响的内容。',

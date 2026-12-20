@@ -92,7 +92,6 @@ import type {
     NavigationPaneShortcutRowHandlers,
     NavigationPaneShortcutUiState
 } from '../../hooks/navigationPane/navigationPaneShortcutTypes';
-import type { NavigationRainbowState } from '../../hooks/useNavigationRainbowState';
 import type { NavigationPaneSourceState } from '../../hooks/navigationPane/data/useNavigationPaneSourceState';
 import type { NavigationPaneTreeSectionsResult } from '../../hooks/navigationPane/data/useNavigationPaneTreeSections';
 import type { FolderDecorationModel } from '../../utils/folderDecoration';
@@ -123,7 +122,6 @@ interface NavigationPaneProps {
     folderDecorationModel: FolderDecorationModel;
     fileItemPillDecorationModel: FileItemPillDecorationModel;
     fileItemPillOrderModel: FileItemPillOrderModel;
-    navRainbowState: NavigationRainbowState;
     searchNavFilters?: SearchNavFilterState;
     onExecuteSearchShortcut?: (shortcutKey: string, searchShortcut: import('../../types/shortcuts').SearchShortcut) => Promise<void> | void;
     onNavigateToFolder: (folderPath: string, options?: NavigateToFolderOptions) => void;
@@ -469,9 +467,6 @@ export const NavigationPane = React.memo(
             sourceState: props.navigationSourceState,
             treeSections: props.navigationTreeSections,
             folderDecorationModel: props.folderDecorationModel,
-            navRainbowState: props.navRainbowState,
-            tagRainbowColors: fileItemPillDecorationModel.tagRainbowColors,
-            propertyRainbowColors: fileItemPillDecorationModel.propertyRainbowColors,
             shortcutsExpanded: shortcuts.shortcutsExpanded,
             recentNotesExpanded: shortcuts.recentNotesExpanded,
             pinShortcuts: uiState.pinShortcuts && effectiveShowShortcuts,
@@ -596,12 +591,11 @@ export const NavigationPane = React.memo(
         const navigationScrollMargin = navigationBannerHeight;
         const hasNavigationBannerConfigured = Boolean(navigationBannerPath);
 
-        const activeNavRainbow = props.navRainbowState.navRainbow;
         const { getSolidBackground } = useSurfaceColorVariables(navigationPaneRef, {
             app,
             rootContainerRef,
             variables: NAVIGATION_PANE_SURFACE_COLOR_MAPPINGS,
-            solidBackgroundRevision: activeNavRainbow
+            solidBackgroundRevision: settings.folderColors
         });
 
         const {

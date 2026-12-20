@@ -25,7 +25,6 @@ import type { ListPaneAppearance } from './listPaneAppearance';
 import {
     NARROW_SIDEBAR_CUSTOM_WIDTH_DEFAULT,
     SYNC_MODE_SETTING_IDS,
-    type NavRainbowSettings,
     type NotebookNavigatorSettings,
     type SettingSyncMode,
     type FolderTemplateMapping
@@ -33,36 +32,12 @@ import {
 import { sanitizeRecord } from '../utils/recordUtils';
 import { DEFAULT_FILE_TYPE_ICON_PRESET } from '../utils/fileTypeIconPresets';
 import { FOLDER_NOTE_NAME_PATTERN_TOKEN } from '../utils/folderNoteName';
-import { NAV_RAINBOW_DEFAULT_THEME_ID } from './navRainbowThemes';
-
 const defaultSettingsSync = sanitizeRecord<SettingSyncMode>(undefined);
 SYNC_MODE_SETTING_IDS.forEach(settingId => {
     defaultSettingsSync[settingId] = 'synced';
 });
 
 const UNFINISHED_TASK_BACKGROUND_COLOR_DEFAULT = '#ef000050';
-
-export const NAV_RAINBOW_DEFAULTS: NavRainbowSettings = {
-    mode: 'none',
-    intensity: 100,
-    shortcuts: { theme: NAV_RAINBOW_DEFAULT_THEME_ID },
-    recent: { theme: NAV_RAINBOW_DEFAULT_THEME_ID },
-    folders: { theme: NAV_RAINBOW_DEFAULT_THEME_ID, scope: 'root' },
-    tags: { theme: NAV_RAINBOW_DEFAULT_THEME_ID, scope: 'root' },
-    properties: { theme: NAV_RAINBOW_DEFAULT_THEME_ID, scope: 'root' }
-};
-
-function createDefaultNavRainbowSettings(): NavRainbowSettings {
-    return {
-        mode: NAV_RAINBOW_DEFAULTS.mode,
-        intensity: NAV_RAINBOW_DEFAULTS.intensity,
-        shortcuts: { ...NAV_RAINBOW_DEFAULTS.shortcuts },
-        recent: { ...NAV_RAINBOW_DEFAULTS.recent },
-        folders: { ...NAV_RAINBOW_DEFAULTS.folders },
-        tags: { ...NAV_RAINBOW_DEFAULTS.tags },
-        properties: { ...NAV_RAINBOW_DEFAULTS.properties }
-    };
-}
 
 /**
  * Default settings for the plugin
@@ -83,12 +58,10 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
             hiddenFileTags: [],
             hiddenFileProperties: [],
             navigationBanner: null,
-            shortcuts: [],
-            navRainbow: createDefaultNavRainbowSettings()
+            shortcuts: []
         }
     ],
     vaultProfile: 'default',
-    navRainbowThemes: [],
     vaultTitle: 'navigation',
     syncModes: defaultSettingsSync,
 

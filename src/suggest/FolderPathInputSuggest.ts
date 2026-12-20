@@ -23,17 +23,30 @@ type FolderSuggestionItem = PathSuggestionItem<TFolder>;
 
 const DEFAULT_FOLDER_SUGGEST_LIMIT = 200;
 
+export interface FolderPathInputSuggestOptions {
+    /** Maximum number of folders shown. Defaults to 200. */
+    limit?: number;
+    /** Show the vault root as "/" instead of an empty string. Defaults to false. */
+    showRootAsSlash?: boolean;
+    /** Called with the selected folder path after a suggestion is chosen. */
+    onChoose?: (path: string) => void;
+}
+
 /**
  * Folder path suggestion popover for settings text inputs.
  * Uses Obsidian's built-in suggest popover so the UI matches the rest of the app.
  */
 export class FolderPathInputSuggest extends AbstractInputSuggest<FolderSuggestionItem> {
     private readonly inputEl: HTMLInputElement;
+    private readonly showRootAsSlash: boolean;
+    private readonly onChoose?: (path: string) => void;
 
-    constructor(app: App, inputEl: HTMLInputElement) {
+    constructor(app: App, inputEl: HTMLInputElement, options?: FolderPathInputSuggestOptions) {
         super(app, inputEl);
         this.inputEl = inputEl;
-        this.limit = DEFAULT_FOLDER_SUGGEST_LIMIT;
+        this.limit = options?.limit ?? DEFAULT_FOLDER_SUGGEST_LIMIT;
+        this.showRootAsSlash = options?.showRootAsSlash ?? false;
+        this.onChoose = options?.onChoose;
     }
 
     getSuggestions(query: string): FolderSuggestionItem[] {
@@ -43,7 +56,12 @@ export class FolderPathInputSuggest extends AbstractInputSuggest<FolderSuggestio
             query,
             limit: this.limit,
             getPath: folder => folder.path,
-            getDisplayPath: (_folder, path) => (path === '/' ? '' : path)
+            getDisplayPath: (_folder, path) => {
+                if (path === '/') {
+                    return this.showRootAsSlash ? '/' : '';
+                }
+                return path;
+            }
         });
     }
 
@@ -55,5 +73,6 @@ export class FolderPathInputSuggest extends AbstractInputSuggest<FolderSuggestio
         this.inputEl.value = value.displayPath;
         this.inputEl.dispatchEvent(new Event('input', { bubbles: true }));
         this.close();
+        this.onChoose?.(value.path);
     }
 }

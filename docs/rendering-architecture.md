@@ -33,8 +33,8 @@ selection state, and pane layout. Derived data and behaviors live in dedicated h
 presentation and wiring.
 
 `NotebookNavigatorComponent` also builds shared navigation source state and decoration models before rendering the panes.
-That keeps folder/tag/property ordering, folder colours, navigation rainbow state, and file tag/property pill colours in
-sync between `NavigationPane`, `ListPane`, manual-sort rows, and file rows.
+That keeps folder/tag/property ordering, per-section manual colors, and file tag/property pill colours in sync between
+`NavigationPane`, `ListPane`, manual-sort rows, and file rows.
 
 ## Core Principles
 
@@ -66,8 +66,8 @@ Expensive data shaping lives outside component bodies. Examples:
   colours, and tracks virtual folders, banners, pinned shortcuts, and section ordering.
 - `useFolderDecorationState`, `useNavigationPaneSourceState`, `useNavigationPaneTreeSections`, and
   `useFileItemPillDecorationState` assemble the shared folder/tag/property source trees, root ordering, visibility
-  filters, and rainbow/metadata decoration models consumed by both panes. Tag and property rainbow colors are assigned
-  from the unfiltered trees, so filter by selection does not change them.
+  filters, and folder-color/metadata decoration models consumed by both panes. Tag and property ordering comes from
+  the unfiltered trees, so filter by selection does not change it.
 - `useNavigationRootReorder` exposes drag-and-drop reorder state and row builders for folders, tags, and properties at
   every level, and for section headers.
 - Folder order is one manual subfolder list per parent (`folderChildOrder`, `'/'` for the vault root). The tree walker
@@ -79,7 +79,7 @@ Expensive data shaping lives outside component bodies. Examples:
   properties have no create event, so `useChildOrderAppend` compares each rebuild of the visible tag tree or the
   property tree with the previous one and appends the children a manually ordered parent did not show before, in the
   order the tree shows them. An order it has not seen yet (dragged here or synced from another device) gets every
-  shown child it does not list. Tag pills and rainbow colors follow the same orders.
+  shown child it does not list. Tag pills follow the same orders.
 - `useListPaneData` assembles list pane items (pinned files, spacers, group headers, search metadata, hidden item
   flags) and keeps lookup maps for virtualized scrolling and multi-selection.
 - `useListPaneAppearance`, `useListPaneTitle`, `useListActions`, `useNavigationPaneKeyboard`, `useListPaneKeyboard`,
@@ -417,7 +417,6 @@ const { items, pathToIndex, shortcutItems } = useNavigationPaneData({
   sourceState: props.navigationSourceState,
   treeSections: props.navigationTreeSections,
   folderDecorationModel: props.folderDecorationModel,
-  navRainbowState: props.navRainbowState,
   shortcutsExpanded: shortcuts.shortcutsExpanded,
   recentNotesExpanded: shortcuts.recentNotesExpanded,
   pinShortcuts: uiState.pinShortcuts && settings.showShortcuts,

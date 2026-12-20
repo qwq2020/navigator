@@ -121,7 +121,7 @@ export interface UseNavigationRootReorderOptions {
     /** Hides a folder through its folder note (hidden file names, tags or properties), as the navigation tree does */
     folderExclusionByFolderNote: ((folder: TFolder) => boolean) | undefined;
     folderDecorationModel: FolderDecorationModel;
-    /** Global tag and property rainbow colors, for rows the navigation tree does not render */
+    /** Global tag and property ordering, for rows the navigation tree does not render */
     fileItemPillDecorationModel: FileItemPillDecorationModel;
     tagComparator: TagComparator | undefined;
     /**
@@ -511,7 +511,7 @@ export function useNavigationRootReorder(options: UseNavigationRootReorderOption
         const propertyValueIconMap = new Map<string, string | undefined>();
         const propertyValueColorMap = new Map<string, string | undefined>();
 
-        // Rows take the icons and colors of the decorated tree items, which include rainbow colors. Reorder mode
+        // Rows take the icons and colors of the decorated tree items, which include folder colors. Reorder mode
         // shares expansion with the tree, so every expanded row has an item.
         items.forEach(item => {
             if (item.type === NavigationPaneItemType.FOLDER) {
@@ -562,7 +562,7 @@ export function useNavigationRootReorder(options: UseNavigationRootReorderOption
     } = rootItemMaps;
 
     // A tag or property the tree renders keeps its item color. Rows the tree leaves out ("filter by selection" scopes
-    // it to the selection) resolve rainbow colors from the global model, as file pills do.
+    // it to the selection) resolve folder colors from the shared model, as file pills do.
     const getTagRowColor = useCallback(
         (tagPath: string): string | undefined =>
             treeTagColorMap.has(tagPath)

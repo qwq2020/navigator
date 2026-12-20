@@ -1428,7 +1428,7 @@ export const NotebookNavigatorComponent = React.memo(
             return { width: `${paneSize}px`, height: '100%' };
         }, [uiState.singlePane, orientation, paneSize, navigationPaneSizing.minSize]);
 
-        const { folderNavigationSource, folderDecorationModel, navRainbowState } = useFolderDecorationState();
+        const { folderNavigationSource, folderDecorationModel } = useFolderDecorationState();
 
         // Focused-folder mode scopes the navigation tree to the top-level folder of the active file.
         const focusedFolderMode = uxPreferences.focusedFolderMode;
@@ -1465,12 +1465,7 @@ export const NotebookNavigatorComponent = React.memo(
                   }
                 : undefined
         });
-        const fileItemPillDecorationModel = useFileItemPillDecorationState({
-            sourceState: navigationSourceState,
-            treeSections: navigationTreeSections,
-            includeDescendantNotes: uxPreferences.includeDescendantNotes,
-            navRainbowState
-        });
+        const fileItemPillDecorationModel = useFileItemPillDecorationState();
         const fileItemPillOrderModel = useMemo<FileItemPillOrderModel>(
             () => ({
                 tagTree: navigationSourceState.tagTreeForOrdering,
@@ -1519,7 +1514,6 @@ export const NotebookNavigatorComponent = React.memo(
                         folderDecorationModel={folderDecorationModel}
                         fileItemPillDecorationModel={fileItemPillDecorationModel}
                         fileItemPillOrderModel={fileItemPillOrderModel}
-                        navRainbowState={navRainbowState}
                         searchNavFilters={searchNavFilters}
                         onExecuteSearchShortcut={handleSearchShortcutExecution}
                         onNavigateToFolder={navigateToFolder}

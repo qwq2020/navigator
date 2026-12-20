@@ -77,7 +77,7 @@ export interface UseNavigationPaneTreeSectionsParams {
     propertyTreeService: IPropertyTreeProvider | null;
     /** When set, only this folder and its descendants are shown in the folder tree */
     focusedRootFolder?: TFolder | null;
-    /** Section visibility overrides for focused-folder mode; shared rainbow data keeps using global settings */
+    /** Section visibility overrides for focused-folder mode; shared ordering data keeps using global settings */
     focusedSectionVisibility?: { showTags: boolean; showProperties: boolean };
 }
 
@@ -85,7 +85,7 @@ export interface NavigationPaneTreeSectionsResult {
     folderItems: CombinedNavigationItem[];
     tagItems: CombinedNavigationItem[];
     renderTagTree: Map<string, TagTreeNode>;
-    /** Root tag keys of the unfiltered tree in navigation order; source for rainbow color slots shared by both panes */
+    /** Root tag keys of the unfiltered tree in navigation order; source for ordering shared by both panes */
     unscopedRootTagKeys: string[];
     rootOrderingTagTree: Map<string, TagTreeNode>;
     resolvedRootTagKeys: string[];
@@ -429,7 +429,7 @@ export function useNavigationPaneTreeSections({
     const resolvedRootTagKeys = useMemo(() => globalRootTagOrdering.resolvedRootTagKeys, [globalRootTagOrdering.resolvedRootTagKeys]);
 
     // Root tag keys of the unfiltered tree in navigation order, without hidden root tags or Untagged when they are not shown.
-    // Rainbow colors are assigned from this list rather than the scoped tree, so tags keep their color slots when filter by
+    // Tag ordering uses the unfiltered list rather than the scoped tree, so tags keep their order when filter by
     // selection narrows the rendered tags; otherwise every remaining tag would shift color on each selection change.
     const unscopedRootTagKeys = useMemo((): string[] => {
         if (!settings.showTags) {
@@ -952,7 +952,7 @@ export function useNavigationPaneTreeSections({
         settings.showNoteCount
     ]);
 
-    // Focused-mode section switches hide navigation rows only. Shared ordering data and rainbow colors
+    // Focused-mode section switches hide navigation rows only. Shared ordering data and folder colors
     // stay derived from the global settings so the list pane keeps a stable palette.
     const visibleTagItems = displayShowTags ? tagItems : [];
     const visiblePropertyItems = displayShowProperties ? propertyItems : [];
