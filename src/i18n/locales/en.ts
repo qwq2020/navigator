@@ -725,15 +725,6 @@ export const STRINGS_EN = {
                 dismiss: 'to dismiss'
             }
         },
-        navigationBanner: {
-            placeholder: 'Search images...',
-            svgMissingDimensions: 'The selected SVG does not define a width, height, or viewBox.',
-            instructions: {
-                navigate: 'to navigate',
-                select: 'to set banner',
-                dismiss: 'to dismiss'
-            }
-        },
         tagSuggest: {
             navigatePlaceholder: 'Navigate to tag...',
             addPlaceholder: 'Search for tag to add...',
@@ -1043,7 +1034,6 @@ export const STRINGS_EN = {
                 description: 'Layout, appearance, file counts, collapse behavior, and colors.',
                 groups: {
                     appearance: 'Appearance',
-                    banner: 'Banner',
                     collapseItems: 'Collapse items',
                     dragAndDrop: 'Drag and drop',
                     fileCounts: 'File counts',
@@ -1549,16 +1539,6 @@ export const STRINGS_EN = {
                 name: 'Spring-loaded folders: Subsequent expand delay',
                 desc: 'Delay before expanding additional folders or tags during the same drag operation (seconds).'
             },
-            navigationBanner: {
-                name: 'Navigation banner (vault profile)',
-                desc: 'Display an image above the navigation pane. Changes with the selected vault profile.',
-                current: 'Current banner: {path}',
-                chooseButton: 'Choose image'
-            },
-            pinNavigationBanner: {
-                name: 'Pin banner',
-                desc: 'Pin the navigation banner above the navigation tree.'
-            },
             showShortcuts: {
                 name: 'Show shortcuts',
                 desc: 'Display the shortcuts section in the navigation pane.'
@@ -1785,7 +1765,7 @@ export const STRINGS_EN = {
             },
             vaultProfiles: {
                 name: 'Vault profile',
-                desc: 'Profiles store file type visibility, hidden files, hidden folders, hidden tags, property rules for hidden notes, shortcuts, and navigation banner. Switch profiles here or from the vault profile switcher in the navigation pane.',
+                desc: 'Profiles store file type visibility, hidden files, hidden folders, hidden tags, property rules for hidden notes, and shortcuts. Switch profiles here or from the vault profile switcher in the navigation pane.',
                 defaultName: 'Default',
                 addButton: 'Add profile',
                 editProfilesButton: 'Edit profiles',

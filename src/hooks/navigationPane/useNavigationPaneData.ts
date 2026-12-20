@@ -123,8 +123,6 @@ interface UseNavigationPaneDataResult {
     missingRootPropertyKeys: string[];
     /** Version marker that bumps when vault file structure changes */
     vaultChangeVersion: number;
-    /** Path to the navigation banner from the active vault profile */
-    navigationBannerPath: string | null;
 }
 
 /**
@@ -161,7 +159,6 @@ export function useNavigationPaneData({
         descendantExcludedFolders,
         hiddenFileTags,
         fileVisibility,
-        navigationBannerPath,
         folderCountFileNameMatcher,
         getFolderSortName,
         untaggedCount,
@@ -295,7 +292,6 @@ export function useNavigationPaneData({
         rootOrderingPropertyTree,
         rootPropertyOrderMap,
         missingRootPropertyKeys,
-        vaultChangeVersion: fileChangeVersion,
-        navigationBannerPath
+        vaultChangeVersion: fileChangeVersion
     };
 }

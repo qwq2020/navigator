@@ -95,7 +95,6 @@ export const SYNC_MODE_SETTING_IDS = [
     'narrowSidebarCustomWidth',
     'paneTransitionDuration',
     'toolbarVisibility',
-    'pinNavigationBanner',
     'navIndent',
     'navItemHeight',
     'navItemHeightScaleText',
@@ -609,7 +608,6 @@ export interface VaultProfile {
     hiddenFileNames: string[];
     hiddenFileTags: string[];
     hiddenFileProperties: string[];
-    navigationBanner: string | null;
     shortcuts: ShortcutEntry[];
 }
 
@@ -700,7 +698,6 @@ export interface NotebookNavigatorSettings {
     // About
 
     // Navigation pane tab - Appearance
-    pinNavigationBanner: boolean;
     showNoteCount: boolean;
     separateNoteCounts: boolean;
     showIndentGuides: boolean;

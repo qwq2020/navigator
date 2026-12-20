@@ -293,7 +293,6 @@ export interface LocalStorageKeys {
     paneTransitionDurationKey: string;
     toolbarVisibilityKey: string;
     useFloatingToolbarsKey: string;
-    pinNavigationBannerKey: string;
     navIndentKey: string;
     navItemHeightKey: string;
     navItemHeightScaleTextKey: string;
@@ -357,7 +356,6 @@ export const STORAGE_KEYS: LocalStorageKeys = {
     paneTransitionDurationKey: 'notebook-navigator-pane-transition-duration',
     toolbarVisibilityKey: 'notebook-navigator-toolbar-visibility',
     useFloatingToolbarsKey: 'notebook-navigator-use-floating-toolbars',
-    pinNavigationBannerKey: 'notebook-navigator-pin-navigation-banner',
     navIndentKey: 'notebook-navigator-nav-indent',
     navItemHeightKey: 'notebook-navigator-nav-item-height',
     navItemHeightScaleTextKey: 'notebook-navigator-nav-item-height-scale-text',

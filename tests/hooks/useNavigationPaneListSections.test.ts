@@ -50,7 +50,6 @@ function createSourceState(): NavigationPaneSourceState {
         hiddenFileNames: [],
         hiddenFileTags: [],
         fileVisibility: DEFAULT_SETTINGS.vaultProfiles[0].fileVisibility,
-        navigationBannerPath: null,
         folderCountFileNameMatcher: null,
         hiddenFilePropertyMatcher: { hasCriteria: false, matches: () => false },
         rootFolders: [],

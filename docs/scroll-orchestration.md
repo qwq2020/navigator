@@ -163,7 +163,7 @@ requests.
 spacers).
 
 - **Virtualizer setup**: Item height estimates follow navigation settings and mobile overrides. `scrollMargin` aligns
-  virtualization math and `scrollToIndex` below the unpinned banner, and `scrollPaddingEnd` is used when bottom
+  virtualization math and `scrollToIndex`, and `scrollPaddingEnd` is used when bottom
   overlays need extra space.
 - **Root reorder mode**: `NavigationPaneContent` swaps the virtualized tree for `NavigationRootReorderPanel`, disables
   keyboard item maps, and scrolls the scroller to top when root reorder mode opens.

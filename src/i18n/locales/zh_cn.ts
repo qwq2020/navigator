@@ -722,15 +722,6 @@ export const STRINGS_ZH_CN = {
                 dismiss: '取消'
             }
         },
-        navigationBanner: {
-            placeholder: '搜索图片...',
-            svgMissingDimensions: '所选 SVG 文件未定义宽度、高度或 viewBox。',
-            instructions: {
-                navigate: '导航',
-                select: '设为横幅',
-                dismiss: '取消'
-            }
-        },
         tagSuggest: {
             navigatePlaceholder: '导航到标签...',
             addPlaceholder: '搜索要添加的标签...',
@@ -1040,7 +1031,6 @@ export const STRINGS_ZH_CN = {
                 description: '布局、外观、文件数量、折叠行为和颜色。',
                 groups: {
                     appearance: '外观',
-                    banner: '横幅',
                     collapseItems: '折叠项目',
                     dragAndDrop: '拖放',
                     fileCounts: '文件数',
@@ -1543,16 +1533,6 @@ export const STRINGS_ZH_CN = {
                 name: '拖动时展开：后续展开延迟',
                 desc: '同一次拖动中展开更多文件夹或标签前的延迟（秒）。'
             },
-            navigationBanner: {
-                name: '导航横幅（仓库配置文件）',
-                desc: '在导航窗格顶部显示一张图片。随所选仓库配置文件而变化。',
-                current: '当前横幅：{path}',
-                chooseButton: '选择图片'
-            },
-            pinNavigationBanner: {
-                name: '固定横幅',
-                desc: '将导航横幅固定在导航树上方。'
-            },
             showShortcuts: {
                 name: '显示快捷方式',
                 desc: '在导航窗格中显示快捷方式部分。'
@@ -1755,7 +1735,7 @@ export const STRINGS_ZH_CN = {
             },
             vaultProfiles: {
                 name: '仓库配置文件',
-                desc: '配置文件存储文件类型可见性、隐藏文件、隐藏文件夹、隐藏标签、隐藏笔记的属性规则、快捷方式和导航横幅。在此处或从导航窗格中的仓库配置文件切换器切换配置文件。',
+                desc: '配置文件存储文件类型可见性、隐藏文件、隐藏文件夹、隐藏标签、隐藏笔记的属性规则和快捷方式。在此处或从导航窗格中的仓库配置文件切换器切换配置文件。',
                 defaultName: '默认',
                 addButton: '添加配置文件',
                 editProfilesButton: '编辑配置文件',

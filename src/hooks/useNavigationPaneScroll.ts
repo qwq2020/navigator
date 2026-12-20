@@ -72,9 +72,6 @@ interface UseNavigationPaneScrollParams {
     /**
      * Height of non-virtualized content rendered above the virtual list inside the scroll container.
      *
-     * This should include any normal-flow content that sits above the virtualized tree rows, such as
-     * an unpinned navigation banner rendered inside the scroller.
-     *
      * TanStack Virtual uses this to align:
      * - visible range calculations with the first tree row,
      * - scrollToIndex offsets relative to the start of the tree rows.

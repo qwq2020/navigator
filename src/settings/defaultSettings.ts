@@ -57,7 +57,6 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
             hiddenFileNames: [],
             hiddenFileTags: [],
             hiddenFileProperties: [],
-            navigationBanner: null,
             shortcuts: []
         }
     ],
@@ -162,7 +161,6 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
     // About
 
     // Navigation pane tab - Appearance
-    pinNavigationBanner: true,
     showNoteCount: true,
     separateNoteCounts: true,
     showIndentGuides: false,

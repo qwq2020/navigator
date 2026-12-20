@@ -32,7 +32,6 @@ import { useNavigationPaneKeyboard } from '../../hooks/useNavigationPaneKeyboard
 import { useNavigationPaneData } from '../../hooks/navigationPane/useNavigationPaneData';
 import { useNavigationPaneScroll } from '../../hooks/useNavigationPaneScroll';
 import { useNavigationRootReorder, type ReorderTreeSource } from '../../hooks/useNavigationRootReorder';
-import { useMeasuredElementHeight } from '../../hooks/useMeasuredElementHeight';
 import { usePointerDrag } from '../../hooks/usePointerDrag';
 import { useSurfaceColorVariables } from '../../hooks/useSurfaceColorVariables';
 import { useNavigationPaneShortcuts } from '../../hooks/navigationPane/useNavigationPaneShortcuts';
@@ -56,7 +55,6 @@ import {
     TAGS_ROOT_VIRTUAL_FOLDER_ID
 } from '../../types';
 import { STORAGE_KEYS } from '../../types';
-import { NavigationBanner } from '../NavigationBanner';
 import { NavigationRootReorderPanel } from '../NavigationRootReorderPanel';
 import { NavigationToolbar } from '../NavigationToolbar';
 import { runAsyncAction } from '../../utils/async';
@@ -178,7 +176,6 @@ export const NavigationPane = React.memo(
         const showHiddenItems = uxPreferences.showHiddenItems;
 
         const navigationPaneRef = useRef<HTMLDivElement | null>(null);
-        const navigationBannerRef = useRef<HTMLDivElement | null>(null);
         const pinnedShortcutsContainerRef = useRef<HTMLDivElement | null>(null);
         const [pinnedShortcutsScrollElement, setPinnedShortcutsScrollElement] = useState<HTMLDivElement | null>(null);
         const [pinnedShortcutsHasOverflow, setPinnedShortcutsHasOverflow] = useState(false);
@@ -459,8 +456,7 @@ export const NavigationPane = React.memo(
             resolvedRootPropertyKeys,
             rootOrderingPropertyTree,
             missingRootPropertyKeys,
-            vaultChangeVersion,
-            navigationBannerPath
+            vaultChangeVersion
         } = useNavigationPaneData({
             settings,
             isVisible,
@@ -576,20 +572,11 @@ export const NavigationPane = React.memo(
             return ordered;
         }, [effectiveShowShortcuts, pinnedRecentNotesItems, sectionOrder, shortcutItems, shouldPinRecentNotes, uiState.pinShortcuts]);
 
-        const shouldRenderNavigationBanner = Boolean(navigationBannerPath && !isRootReorderMode);
-        const navigationBannerContent =
-            shouldRenderNavigationBanner && navigationBannerPath ? <NavigationBanner path={navigationBannerPath} /> : null;
         const shouldRenderPinnedShortcuts = pinnedNavigationItems.length > 0 && !isRootReorderMode;
 
         useLayoutEffect(() => {
             updatePinnedShortcutsOverflow(pinnedShortcutsScrollElement);
         }, [pinnedNavigationItems, pinnedShortcutsScrollElement, updatePinnedShortcutsOverflow]);
-
-        const navigationBannerHeight = useMeasuredElementHeight(navigationBannerRef, {
-            enabled: Boolean(navigationBannerContent) && !settings.pinNavigationBanner
-        });
-        const navigationScrollMargin = navigationBannerHeight;
-        const hasNavigationBannerConfigured = Boolean(navigationBannerPath);
 
         const { getSolidBackground } = useSurfaceColorVariables(navigationPaneRef, {
             app,
@@ -710,6 +697,10 @@ export const NavigationPane = React.memo(
             }
             return IOS_FLOATING_TOOLBAR_HEIGHT_PX;
         }, [shouldUseFloatingToolbars]);
+
+        // No non-virtualized content sits above the tree rows anymore; a zero margin
+        // keeps virtual-row offsets aligned with the scroller.
+        const navigationScrollMargin = 0;
 
         const { rowVirtualizer, scrollContainerRef, scrollContainerRefCallback, requestScroll } = useNavigationPaneScroll({
             items,
@@ -1267,8 +1258,6 @@ export const NavigationPane = React.memo(
                         shouldShowVaultTitleInNavigationPane={shouldShowVaultTitleInNavigationPane}
                         showAndroidToolbar={useMobileChrome && isAndroid}
                         navigationToolbar={navigationToolbar}
-                        pinNavigationBanner={settings.pinNavigationBanner}
-                        navigationBannerContent={navigationBannerContent}
                         shouldRenderPinnedShortcuts={shouldRenderPinnedShortcuts}
                         pinnedShortcutsContainerRef={pinnedShortcutsContainerRef}
                         pinnedShortcutsHasOverflow={pinnedShortcutsHasOverflow}
@@ -1283,8 +1272,6 @@ export const NavigationPane = React.memo(
                         isNavigationItemFilled={isNavigationItemFilledForAdjacency}
                         onPinnedShortcutsResizePointerDown={handlePinnedShortcutsResizePointerDown}
                         scrollContainerRefCallback={scrollContainerRefCallback}
-                        hasNavigationBannerConfigured={hasNavigationBannerConfigured}
-                        navigationBannerRef={navigationBannerRef}
                         rootReorderContent={rootReorderContent}
                         isRootReorderMode={isRootReorderMode}
                         items={items}

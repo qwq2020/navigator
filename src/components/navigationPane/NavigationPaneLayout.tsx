@@ -45,8 +45,6 @@ interface NavigationPaneLayoutProps {
     shouldShowVaultTitleInNavigationPane: boolean;
     showAndroidToolbar: boolean;
     navigationToolbar: React.ReactNode;
-    pinNavigationBanner: boolean;
-    navigationBannerContent: React.ReactNode;
     shouldRenderPinnedShortcuts: boolean;
     pinnedShortcutsContainerRef: React.MutableRefObject<HTMLDivElement | null>;
     pinnedShortcutsHasOverflow: boolean;
@@ -61,8 +59,6 @@ interface NavigationPaneLayoutProps {
     isNavigationItemFilled: (item: CombinedNavigationItem) => boolean;
     onPinnedShortcutsResizePointerDown: (event: React.PointerEvent<HTMLDivElement>) => void;
     scrollContainerRefCallback: (node: HTMLDivElement | null) => void;
-    hasNavigationBannerConfigured: boolean;
-    navigationBannerRef: React.MutableRefObject<HTMLDivElement | null>;
     rootReorderContent: React.ReactNode;
     isRootReorderMode: boolean;
     items: CombinedNavigationItem[];
@@ -150,8 +146,6 @@ export function NavigationPaneLayout({
     shouldShowVaultTitleInNavigationPane,
     showAndroidToolbar,
     navigationToolbar,
-    pinNavigationBanner,
-    navigationBannerContent,
     shouldRenderPinnedShortcuts,
     pinnedShortcutsContainerRef,
     pinnedShortcutsHasOverflow,
@@ -166,8 +160,6 @@ export function NavigationPaneLayout({
     isNavigationItemFilled,
     onPinnedShortcutsResizePointerDown,
     scrollContainerRefCallback,
-    hasNavigationBannerConfigured,
-    navigationBannerRef,
     rootReorderContent,
     isRootReorderMode,
     items,
@@ -194,7 +186,6 @@ export function NavigationPaneLayout({
                 />
                 {shouldShowVaultTitleInNavigationPane ? <VaultTitleArea /> : null}
                 {showAndroidToolbar ? navigationToolbar : null}
-                {pinNavigationBanner ? navigationBannerContent : null}
                 {shouldRenderPinnedShortcuts ? (
                     <div
                         className="nn-shortcut-pinned"
@@ -243,16 +234,10 @@ export function NavigationPaneLayout({
                 <div
                     ref={scrollContainerRefCallback}
                     className="nn-navigation-pane-scroller"
-                    data-banner={hasNavigationBannerConfigured ? 'true' : undefined}
                     data-pane="navigation"
                     tabIndex={-1}
                 >
                     <div className="nn-navigation-pane-content">
-                        {!pinNavigationBanner && navigationBannerContent ? (
-                            <div className="nn-navigation-pane-banner" ref={navigationBannerRef}>
-                                {navigationBannerContent}
-                            </div>
-                        ) : null}
                         <div role={isRootReorderMode ? 'list' : 'tree'}>
                             {isRootReorderMode
                                 ? rootReorderContent

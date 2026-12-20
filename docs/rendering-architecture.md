@@ -63,7 +63,7 @@ Components that need push-based updates (for example `FileItem`) subscribe to th
 Expensive data shaping lives outside component bodies. Examples:
 
 - `useNavigationPaneData` builds the combined folder/tag/property/shortcut tree, computes note counts, resolves icons and
-  colours, and tracks virtual folders, banners, pinned shortcuts, and section ordering.
+  colours, and tracks virtual folders, pinned shortcuts, and section ordering.
 - `useFolderDecorationState`, `useNavigationPaneSourceState`, `useNavigationPaneTreeSections`, and
   `useFileItemPillDecorationState` assemble the shared folder/tag/property source trees, root ordering, visibility
   filters, and folder-color/metadata decoration models consumed by both panes. Tag and property ordering comes from
@@ -146,11 +146,9 @@ graph TD
     CH --> NPH["NavigationPaneHeader"];
     CH --> VTA["VaultTitleArea"];
     CH --> NTBA["NavigationToolbar Android"];
-    CH --> PB["NavigationBanner pinned"];
     CH --> PINNED["Pinned shortcuts and recent notes"];
     NPR --> PANEL["Navigation pane panel"];
     PANEL --> SC["Scroll container"];
-    SC --> NB["NavigationBanner unpinned"];
     SC -->|normal mode| NPL["Virtualized navigation list"];
     SC -->|root reorder| NRP["NavigationRootReorderPanel"];
     NPR --> NTBI["NavigationToolbar iOS / bottom toolbar"];
@@ -253,20 +251,12 @@ graph TD
 
 - Consumes data from `useNavigationPaneData`, `useNavigationRootReorder`, `useNavigationPaneScroll`,
   and `useNavigationPaneKeyboard`.
-- Renders pane chrome outside the scroller (header, vault title, Android toolbar, pinned banner, pinned
-  shortcuts/recent), keeps the optional unpinned `NavigationBanner` inside the scroller, and shows either the
-  virtualized tree or `NavigationRootReorderPanel`.
+- Renders pane chrome outside the scroller (header, vault title, Android toolbar, pinned shortcuts/recent) and
+  shows either the virtualized tree or `NavigationRootReorderPanel`.
 - Handles folder/tag/property drag targets and uses dnd-kit sortable contexts for shortcut reordering.
 - Integrates context menus (`buildFolderMenu`, `buildTagMenu`, `buildPropertyMenu`, `buildFileMenu`) and frontmatter exclusion logic for
   hidden items.
-- Measures the unpinned banner height via `useMeasuredElementHeight` and passes it as `scrollMargin` to
-  `useNavigationPaneScroll`. `scrollPaddingEnd` is used for the iOS floating-toolbar case.
-
-### NavigationBanner
-
-**Location**: `src/components/NavigationBanner.tsx`
-
-- Renders the configured banner image by resolving the vault file path to a resource URL.
+- `scrollPaddingEnd` is used for the iOS floating-toolbar case.
 
 ### NavigationRootReorderPanel
 
@@ -396,9 +386,7 @@ graph TD
 
 - `useNavigationPaneData` returns `items: CombinedNavigationItem[]` plus lookup maps (`pathToIndex`) and pinned-section
   arrays (`shortcutItems`, `pinnedRecentNotesItems`) used by the pane chrome.
-- `NavigationPane` measures the unpinned banner height via `useMeasuredElementHeight`, then passes:
-  - `scrollMargin` (unpinned banner height),
-  - `scrollPaddingEnd` (iOS floating-toolbar inset when present),
+- `NavigationPane` passes a zero `scrollMargin` and `scrollPaddingEnd` (iOS floating-toolbar inset when present)
   into `useNavigationPaneScroll`.
 - `useNavigationPaneScroll` initializes the virtualizer with `NAVPANE_MEASUREMENTS` and exposes `requestScroll` for reveal
   operations.

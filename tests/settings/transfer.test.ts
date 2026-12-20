@@ -270,18 +270,4 @@ describe('applyModifiedSettingsTransfer', () => {
         expect(nextSettings.homepage).toEqual(DEFAULT_SETTINGS.homepage);
         expect(nextSettings.folderNoteTemplate).toBeNull();
     });
-
-    it('rejects invalid values for nested nullable string settings during import', () => {
-        const nextSettings = applyModifiedSettingsTransfer(structuredClone(DEFAULT_SETTINGS), {
-            vaultProfiles: [
-                {
-                    ...structuredClone(DEFAULT_SETTINGS.vaultProfiles[0]),
-                    navigationBanner: { bad: true }
-                }
-            ]
-        });
-
-        const profiles = nextSettings.vaultProfiles as { navigationBanner: unknown }[];
-        expect(profiles[0]?.navigationBanner).toBeNull();
-    });
 });

@@ -227,7 +227,6 @@ export const STORAGE_KEYS: LocalStorageKeys = {
   paneTransitionDurationKey: 'notebook-navigator-pane-transition-duration',
   toolbarVisibilityKey: 'notebook-navigator-toolbar-visibility',
   useFloatingToolbarsKey: 'notebook-navigator-use-floating-toolbars',
-  pinNavigationBannerKey: 'notebook-navigator-pin-navigation-banner',
   navIndentKey: 'notebook-navigator-nav-indent',
   navItemHeightKey: 'notebook-navigator-nav-item-height',
   navItemHeightScaleTextKey: 'notebook-navigator-nav-item-height-scale-text',
@@ -278,7 +277,7 @@ React render paths.
 
 **Data stored (high level)**:
 
-- Vault profiles (`vaultProfiles`) with hidden patterns, banners, and shortcuts.
+- Vault profiles (`vaultProfiles`) with hidden patterns and shortcuts.
 - Feature toggles and UI configuration (folders/tags behavior, list layout, note preview/feature image options, formatting).
 - Folder/tag/property metadata maps in settings: icons, colors, background colors, sort overrides, and appearance overrides.
 - File icon/color/background settings maps used as fallback and migration sources when frontmatter metadata writes are unavailable.
@@ -297,7 +296,7 @@ the setting is synced so the rest of the UI can read a single source.
 See `SYNC_MODE_SETTING_IDS` in `src/settings/types.ts` for the full list (currently: `vaultProfile`, `homepage`,
 `folderSortOrder`, `tagSortOrder`, `propertySortOrder`, `includeDescendantNotes`, `useFloatingToolbars`, `dualPane`,
 `dualPaneOrientation`, `narrowSidebarLayout`, `narrowSidebarTriggerMode`, `narrowSidebarCustomWidth`,
-`paneTransitionDuration`, `toolbarVisibility`, `pinNavigationBanner`, `navIndent`, `navItemHeight`,
+`paneTransitionDuration`, `toolbarVisibility`, `navIndent`, `navItemHeight`,
 `navItemHeightScaleText`, `compactItemHeight`, `compactItemHeightScaleText`, `featureImageSize`, `featureImagePixelSize`,
 `uiScale`).
 

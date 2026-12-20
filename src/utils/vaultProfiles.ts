@@ -56,7 +56,6 @@ interface VaultProfileInitOptions {
     hiddenTags?: string[];
     hiddenFileTags?: string[];
     fileVisibility?: FileVisibility;
-    navigationBanner?: string | null;
     propertyKeys?: VaultProfilePropertyKey[];
     shortcuts?: ShortcutEntry[];
 }
@@ -529,8 +528,6 @@ export function createVaultProfile(name: string, options: VaultProfileInitOption
         hiddenFileNames: clonePatterns(options.hiddenFileNames),
         hiddenFileTags: clonePatterns(options.hiddenFileTags),
         hiddenFileProperties: clonePatterns(options.hiddenFileProperties),
-        navigationBanner:
-            typeof options.navigationBanner === 'string' && options.navigationBanner.length > 0 ? options.navigationBanner : null,
         propertyKeys: clonePropertyKeys(options.propertyKeys),
         shortcuts: cloneShortcuts(options.shortcuts)
     };
@@ -553,7 +550,6 @@ function createVaultProfileFromTemplate(name: string, template: VaultProfileTemp
         hiddenTags: source?.hiddenTags ?? template.fallbackHiddenTags,
         hiddenFileTags: source?.hiddenFileTags,
         fileVisibility: source?.fileVisibility ?? template.fallbackFileVisibility,
-        navigationBanner: source?.navigationBanner,
         propertyKeys: source?.propertyKeys,
         shortcuts: source?.shortcuts
     });
@@ -754,8 +750,6 @@ export function ensureVaultProfiles(settings: NotebookNavigatorSettings): void {
         const hiddenFileTagSource = Array.isArray(profile.hiddenFileTags) ? profile.hiddenFileTags : [];
         profile.hiddenFileTags = clonePatterns(hiddenFileTagSource);
         profile.hiddenFileProperties = clonePatterns(profile.hiddenFileProperties);
-        profile.navigationBanner =
-            typeof profile.navigationBanner === 'string' && profile.navigationBanner.length > 0 ? profile.navigationBanner : null;
         profile.propertyKeys = clonePropertyKeys(profile.propertyKeys);
         profile.shortcuts = cloneShortcuts(profile.shortcuts);
     });

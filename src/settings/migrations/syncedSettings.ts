@@ -45,7 +45,6 @@ export interface LegacyVisibilityMigration {
     hiddenFolders: string[];
     hiddenFileProperties: string[];
     hiddenTags: string[];
-    navigationBanner: string | null;
     shouldApplyToProfiles: boolean;
 }
 
@@ -782,17 +781,6 @@ export function extractLegacyVisibilitySettings(params: {
     const storedHiddenTags = toUniqueStringList(storedData?.['hiddenTags']);
     // Legacy hidden tags are captured for migration but not applied to top-level settings
 
-    const rawNavigationBanner = mutableSettings['navigationBanner'];
-    const legacyNavigationBanner = typeof rawNavigationBanner === 'string' ? rawNavigationBanner : null;
-    const storedNavigationBannerPath = storedData?.['navigationBannerPath'];
-    const legacyBannerPath = typeof storedNavigationBannerPath === 'string' ? storedNavigationBannerPath : null;
-    const navigationBanner =
-        legacyNavigationBanner && legacyNavigationBanner.length > 0
-            ? legacyNavigationBanner
-            : legacyBannerPath && legacyBannerPath.length > 0
-              ? legacyBannerPath
-              : null;
-
     delete mutableSettings['navigationBanner'];
     delete mutableSettings['navigationBannerPath'];
 
@@ -800,7 +788,6 @@ export function extractLegacyVisibilitySettings(params: {
         hiddenFolders: legacyHiddenFolders,
         hiddenFileProperties: legacyHiddenFileProperties,
         hiddenTags: storedHiddenTags,
-        navigationBanner,
         shouldApplyToProfiles: !Array.isArray(storedData?.['vaultProfiles'])
     };
 }
@@ -812,12 +799,9 @@ export function applyLegacyVisibilityMigration(params: {
 }): void {
     const { settings, migration } = params;
 
-    const hasNavigationBanner = typeof migration.navigationBanner === 'string' && migration.navigationBanner.length > 0;
-
     if (
         !migration.shouldApplyToProfiles ||
-        (!hasNavigationBanner &&
-            migration.hiddenFolders.length === 0 &&
+        (migration.hiddenFolders.length === 0 &&
             migration.hiddenFileProperties.length === 0 &&
             migration.hiddenTags.length === 0)
     ) {
@@ -843,9 +827,5 @@ export function applyLegacyVisibilityMigration(params: {
 
     if (migration.hiddenTags.length > 0) {
         targetProfile.hiddenTags = [...migration.hiddenTags];
-    }
-
-    if (hasNavigationBanner) {
-        targetProfile.navigationBanner = migration.navigationBanner;
     }
 }
