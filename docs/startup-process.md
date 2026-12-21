@@ -104,7 +104,7 @@ show progress.
 2. Initialize vault-scoped localStorage (`localStorage.init`) and startup diagnostics (`DebugLoggingService`) before any database work.
 3. Register the plugin icon with Obsidian (`addIcon(...)`).
 4. Initialize the language service. English and Simplified Chinese translations are bundled into `main.js` and applied synchronously; other Obsidian UI languages fall back to English. No cache read, network request or language-loading boundary is involved.
-   - Commands and the first-launch welcome modal still await `languageService.ready`, which is already resolved.
+   - Commands still await `languageService.ready`, which is already resolved.
 5. Initialize IndexedDB early via `initializeDatabase(appId, ...)`.
    - Starts `db.init()` (schema check + `MemoryFileCache` hydration) asynchronously before views mount.
    - Operation is idempotent to support rapid enable/disable cycles.
@@ -170,7 +170,6 @@ show progress.
    - `HomepageController.handleWorkspaceReady()` activates the view on first launch and opens the configured homepage target when it resolves.
    - `FolderNoteSidebarService.handleWorkspaceReady()` synchronizes the folder-note companion leaf when right-sidebar
      folder notes are active.
-   - On first launch, the Welcome modal is opened after the workspace is ready.
    - Consumes the pending PDF-processing diagnostic and opens an Info modal if the previous session ended mid-thumbnail.
    - Triggers Style Settings parsing.
 

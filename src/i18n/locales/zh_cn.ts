@@ -757,13 +757,6 @@ export const STRINGS_ZH_CN = {
             toggleAllInFileMenu: '切换文件菜单中的全部',
             applyButton: '应用',
             emptyState: '未找到属性键。'
-        },
-        welcome: {
-            title: '欢迎使用 {pluginName}',
-            introText:
-                '您好，欢迎使用 Notebook Navigator，一款更好用的 Obsidian 文件浏览器。它会介绍两个窗格的工作方式，帮助您快速上手。',
-            thanksText: '祝您使用 Notebook Navigator 愉快！',
-            closeButton: '以后再说'
         }
     },
 

@@ -761,13 +761,6 @@ export const STRINGS_EN = {
             toggleAllInFileMenu: 'Toggle all in file menu',
             applyButton: 'Apply',
             emptyState: 'No property keys found.'
-        },
-        welcome: {
-            title: 'Welcome to {pluginName}',
-            introText:
-                'Hello and a warm welcome to Notebook Navigator, a better file browser for Obsidian. It gives you an introduction to how the two panes work and how you can get up to speed quickly.',
-            thanksText: 'Have fun using Notebook Navigator!',
-            closeButton: 'Maybe later'
         }
     },
     // File system operations

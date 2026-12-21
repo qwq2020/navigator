@@ -811,11 +811,6 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
                 await this.languageService.ready;
                 if (this.isUnloading) return;
 
-                if (isFirstLaunch) {
-                    const { WelcomeModal } = await import('./modals/WelcomeModal');
-                    new WelcomeModal(this.app).open();
-                }
-
                 // PDF_CRASH_DIAGNOSTICS: show the last unfinished mobile PDF path from the previous session.
                 const pendingPdfPath = consumePendingPdfProcessingDiagnostic();
                 if (pendingPdfPath) {
