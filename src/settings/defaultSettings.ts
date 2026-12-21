@@ -162,7 +162,6 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
 
     // Navigation pane tab - Appearance
     showNoteCount: true,
-    separateNoteCounts: true,
     showIndentGuides: false,
     navCountLeaderStyle: 'none',
     rootLevelSpacing: 0,

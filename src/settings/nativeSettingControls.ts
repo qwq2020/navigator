@@ -155,7 +155,6 @@ const BOOLEAN_SETTING_KEYS = [
     'revealFileOnListChanges',
     'hideDrawingPreviewImages',
     'showNoteCount',
-    'separateNoteCounts',
     'showIndentGuides',
     'smartCollapse',
     'excludeVaultRootFromCollapse',

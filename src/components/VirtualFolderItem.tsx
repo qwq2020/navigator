@@ -153,9 +153,8 @@ export const VirtualFolderComponent = React.memo(function VirtualFolderComponent
         if (!countInfo) {
             return null;
         }
-        const useSeparateCounts = includeDescendantNotes && settings.separateNoteCounts;
-        return buildNoteCountDisplay(countInfo, includeDescendantNotes, useSeparateCounts);
-    }, [countInfo, includeDescendantNotes, settings.separateNoteCounts]);
+        return buildNoteCountDisplay(countInfo, includeDescendantNotes);
+    }, [countInfo, includeDescendantNotes]);
 
     // Determine if count badge should be rendered based on settings and available data
     const shouldDisplayCount = useMemo(() => {

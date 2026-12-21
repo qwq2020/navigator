@@ -100,9 +100,8 @@ export const PropertyTreeItem = React.memo(
         const childSortOrderOverride = hasChildSortOrderOverride ? propertyTreeSortOverrides?.[propertyNode.id] : undefined;
         const sortOrderIndicator = childSortOrderOverride === 'alpha-desc' ? '↓' : childSortOrderOverride === 'alpha-asc' ? '↑' : undefined;
 
-        const useSeparateCounts = includeDescendantNotes && settings.separateNoteCounts;
         const noteCountDisplay = buildSortableNoteCountDisplay(
-            buildNoteCountDisplay(resolvedCounts, includeDescendantNotes, useSeparateCounts, '•'),
+            buildNoteCountDisplay(resolvedCounts, includeDescendantNotes),
             sortOrderIndicator
         );
         const noteCountLabel = noteCountDisplay.label;

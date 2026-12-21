@@ -112,11 +112,7 @@ export const ShortcutItem = React.memo(function ShortcutItem({
     const uxPreferences = useUXPreferences();
     const includeDescendantNotes = uxPreferences.includeDescendantNotes;
     // Build formatted display object with label based on note count settings
-    const baseCountDisplay = buildNoteCountDisplay(
-        countInfo,
-        includeDescendantNotes,
-        includeDescendantNotes && settings.separateNoteCounts
-    );
+    const baseCountDisplay = buildNoteCountDisplay(countInfo, includeDescendantNotes);
     // Parentheses around the count mark folders whose notes are omitted from parent folder lists,
     // matching the indicator FolderItem renders. Applies only while descendant notes are shown.
     const countDisplay =

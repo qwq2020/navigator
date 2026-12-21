@@ -169,8 +169,6 @@ export const FolderItem = React.memo(function FolderItem({
     const childSortOrderOverride = hasChildSortOrderOverride ? folderTreeSortOverrides?.[folder.path] : undefined;
     const sortOrderIndicator = childSortOrderOverride === 'alpha-desc' ? '↓' : childSortOrderOverride === 'alpha-asc' ? '↑' : undefined;
 
-    // Determine if we should show separate counts (e.g., "2 • 5") or combined count (e.g., "7")
-    const useSeparateCounts = includeDescendantNotes && settings.separateNoteCounts;
     // The exclusion only affects parent aggregation, so the indicator applies only while descendant notes are shown
     const isHiddenFromParentLists = useMemo(
         () =>
@@ -180,7 +178,7 @@ export const FolderItem = React.memo(function FolderItem({
         [descendantExcludedFolders, folder.name, folder.path, includeDescendantNotes]
     );
     // Build formatted display object with label and visibility flags
-    const baseNoteCountDisplay = buildNoteCountDisplay(noteCounts, includeDescendantNotes, useSeparateCounts, '•');
+    const baseNoteCountDisplay = buildNoteCountDisplay(noteCounts, includeDescendantNotes);
     // Parentheses around the count mark folders whose notes are omitted from parent folder lists
     const showsHiddenFromParentsIndicator = isHiddenFromParentLists && baseNoteCountDisplay.shouldDisplay;
     const noteCountDisplay = buildSortableNoteCountDisplay(

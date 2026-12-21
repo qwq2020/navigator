@@ -398,6 +398,9 @@ export class PluginSettingsController {
         const hadShowPinnedGroupHeaderInStoredData = Boolean(
             storedData && Object.prototype.hasOwnProperty.call(storedData, 'showPinnedGroupHeader')
         );
+        const hadSeparateNoteCountsInStoredData = Boolean(
+            storedData && Object.prototype.hasOwnProperty.call(storedData, 'separateNoteCounts')
+        );
         const hadLegacyUnfinishedTaskIconInStoredData = Boolean(
             storedData && Object.prototype.hasOwnProperty.call(storedData, 'showFileIconUnfinishedTask')
         );
@@ -485,6 +488,7 @@ export class PluginSettingsController {
         delete settingsRecord['lastShownVersion'];
         delete settingsRecord['checkForUpdatesOnStart'];
         delete settingsRecord['optimizeNoteHeight'];
+        delete settingsRecord['separateNoteCounts'];
 
         if (!isFolderNoteOpenLocation(storedData?.['folderNoteOpenLocation'])) {
             this.currentSettings.folderNoteOpenLocation =
@@ -699,6 +703,7 @@ export class PluginSettingsController {
             hadLegacyFolderColorTitleSettingInStoredData ||
             hadShowPinnedIconInStoredData ||
             hadShowPinnedGroupHeaderInStoredData ||
+            hadSeparateNoteCountsInStoredData ||
             hadLegacyUnfinishedTaskIconInStoredData ||
             hadPinnedSectionIconInStoredData ||
             hadInvalidPropertySortKeyInStoredData ||

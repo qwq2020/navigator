@@ -699,7 +699,6 @@ export interface NotebookNavigatorSettings {
 
     // Navigation pane tab - Appearance
     showNoteCount: boolean;
-    separateNoteCounts: boolean;
     showIndentGuides: boolean;
     navCountLeaderStyle: NavCountLeaderStyle;
     rootLevelSpacing: number;

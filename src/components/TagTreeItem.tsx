@@ -169,11 +169,9 @@ export const TagTreeItem = React.memo(
         const childSortOrderOverride = hasChildSortOrderOverride ? tagTreeSortOverrides?.[tagNode.path] : undefined;
         const sortOrderIndicator = childSortOrderOverride === 'alpha-desc' ? '↓' : childSortOrderOverride === 'alpha-asc' ? '↑' : undefined;
 
-        // Determine if counts should be shown separately (e.g., "2 • 5") or combined
-        const useSeparateCounts = includeDescendantNotes && settings.separateNoteCounts;
         // Build formatted display object with label and visibility flags
         const noteCountDisplay = buildSortableNoteCountDisplay(
-            buildNoteCountDisplay(resolvedCounts, includeDescendantNotes, useSeparateCounts, '•'),
+            buildNoteCountDisplay(resolvedCounts, includeDescendantNotes),
             sortOrderIndicator
         );
         const noteCountLabel = noteCountDisplay.label;

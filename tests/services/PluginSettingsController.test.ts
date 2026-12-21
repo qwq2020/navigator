@@ -813,6 +813,15 @@ describe('PluginSettingsController.applySettingsRecord', () => {
         expect(controller.settings.unfinishedTaskBackgroundColorDark).toBe('#112233');
     });
 
+    it('removes the retired separateNoteCounts key from stored settings', () => {
+        const { controller } = createController();
+
+        const needsCleanup = controller.applySettingsRecord({ separateNoteCounts: false }, { isFirstLaunch: false });
+
+        expect(needsCleanup).toBe(true);
+        expect(Object.prototype.hasOwnProperty.call(controller.settings, 'separateNoteCounts')).toBe(false);
+    });
+
     it('applies an empty record as defaults for reset', () => {
         const { controller, saveData } = createController();
         const settings = structuredClone(DEFAULT_SETTINGS);

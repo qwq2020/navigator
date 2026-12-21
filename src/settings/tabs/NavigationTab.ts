@@ -156,11 +156,6 @@ export function createNavigationPaneSettingDefinitions(context: SettingsTabConte
             createToggleDefinition('showNoteCount', {
                 name: strings.settings.items.showFileCount.name,
                 desc: strings.settings.items.showFileCount.desc
-            }),
-            createToggleDefinition('separateNoteCounts', {
-                name: strings.settings.items.separateFileCounts.name,
-                desc: strings.settings.items.separateFileCounts.desc,
-                visible: () => plugin.settings.showNoteCount
             })
         ]),
         createGroupDefinition(strings.settings.pages.navigationPane.groups.appearance, [

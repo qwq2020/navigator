@@ -1248,10 +1248,6 @@ export const STRINGS_EN = {
                 name: 'Only pin notes in their folder',
                 desc: 'Pinned notes appear pinned only in their own folder. Useful for folder notes or if you have many pinned notes. Does not affect tag or property views.'
             },
-            separateFileCounts: {
-                name: 'Show current and descendant file counts separately',
-                desc: 'Display file counts as "current ▾ descendants" for folders, tags, and properties.'
-            },
             defaultGrouping: {
                 name: 'Default grouping',
                 desc: 'None keeps the sorted list flat. **Headers** annotate it without changing its order: Custom shows headers defined in frontmatter, and Date inserts date headers. **Groups** reorder the list: folder, file type and property groups are ordered on their own, and notes inside each group follow the sort order.',
