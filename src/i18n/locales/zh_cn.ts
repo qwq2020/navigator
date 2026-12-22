@@ -1481,25 +1481,6 @@ export const STRINGS_ZH_CN = {
                 desc: '在单窗格模式下切换窗格时的过渡持续时间（毫秒）。',
                 resetTooltip: '重置为默认值'
             },
-            focusedFolderModeSection: {
-                name: '部分目录显示模式的区块'
-            },
-            focusedModeShowTags: {
-                name: '该模式下显示标签',
-                desc: '部分目录显示模式启用时显示标签区块。'
-            },
-            focusedModeShowProperties: {
-                name: '该模式下显示属性',
-                desc: '部分目录显示模式启用时显示属性区块。'
-            },
-            focusedModeShowShortcuts: {
-                name: '该模式下显示快捷方式',
-                desc: '部分目录显示模式启用时显示快捷方式区块。'
-            },
-            focusedModeShowRecentNotes: {
-                name: '该模式下显示最近笔记',
-                desc: '部分目录显示模式启用时显示最近笔记区块。'
-            },
             autoSelectFirstNote: {
                 name: '自动选择第一个笔记',
                 desc: '切换文件夹、标签或属性时自动打开第一个笔记。'

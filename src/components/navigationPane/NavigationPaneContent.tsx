@@ -434,8 +434,7 @@ export const NavigationPane = React.memo(
         );
 
         const isVisible = uiState.dualPane || uiState.currentSinglePaneView === 'navigation';
-        const effectiveShowShortcuts =
-            uxPreferences.focusedFolderMode && !settings.focusedModeShowShortcuts ? false : settings.showShortcuts;
+        const effectiveShowShortcuts = settings.showShortcuts;
         const {
             items,
             firstSectionId,
@@ -466,13 +465,7 @@ export const NavigationPane = React.memo(
             shortcutsExpanded: shortcuts.shortcutsExpanded,
             recentNotesExpanded: shortcuts.recentNotesExpanded,
             pinShortcuts: uiState.pinShortcuts && effectiveShowShortcuts,
-            sectionOrder,
-            focusedSectionVisibility: uxPreferences.focusedFolderMode
-                ? {
-                      showShortcuts: settings.focusedModeShowShortcuts,
-                      showRecentNotes: settings.focusedModeShowRecentNotes
-                  }
-                : undefined
+            sectionOrder
         });
         folderCountsRef.current = folderCounts;
         tagCountsRef.current = tagCounts;

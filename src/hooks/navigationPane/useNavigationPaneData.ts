@@ -29,7 +29,6 @@
  * - Managing tag expansion state
  */
 
-import { useMemo } from 'react';
 import { TFolder } from 'obsidian';
 import { useServices, useMetadataService } from '../../context/ServicesContext';
 import { useRecentData } from '../../context/RecentDataContext';
@@ -71,8 +70,6 @@ interface UseNavigationPaneDataParams {
     pinShortcuts: boolean;
     /** Preferred ordering of navigation sections */
     sectionOrder: NavigationSectionId[];
-    /** Section visibility overrides applied only while focused-folder mode is active */
-    focusedSectionVisibility?: { showShortcuts: boolean; showRecentNotes: boolean };
 }
 
 /**
@@ -141,8 +138,7 @@ export function useNavigationPaneData({
     shortcutsExpanded,
     recentNotesExpanded,
     pinShortcuts,
-    sectionOrder,
-    focusedSectionVisibility
+    sectionOrder
 }: UseNavigationPaneDataParams): UseNavigationPaneDataResult {
     const { app } = useServices();
     const { fileNameIconNeedles } = useSettingsDerived();
@@ -193,21 +189,9 @@ export function useNavigationPaneData({
      */
     const parsedExcludedFolders = hiddenFolders;
 
-    const effectiveListSettings = useMemo(
-        () =>
-            focusedSectionVisibility
-                ? {
-                      ...settings,
-                      showShortcuts: focusedSectionVisibility.showShortcuts,
-                      showRecentNotes: focusedSectionVisibility.showRecentNotes
-                  }
-                : settings,
-        [focusedSectionVisibility, settings]
-    );
-
     const { shortcutItems, recentNotesItems, shouldPinRecentNotes } = useNavigationPaneListSections({
         app,
-        settings: effectiveListSettings,
+        settings,
         sourceState,
         hydratedShortcuts,
         recentNotes,
@@ -227,7 +211,7 @@ export function useNavigationPaneData({
         pathToIndex
     } = useNavigationPaneItemPipeline({
         app,
-        settings: effectiveListSettings,
+        settings,
         metadataService,
         fileNameIconNeedles,
         getFileNameForIconMatch,

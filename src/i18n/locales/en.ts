@@ -1487,25 +1487,6 @@ export const STRINGS_EN = {
                 desc: 'Transition duration when switching panes in single-pane mode (milliseconds).',
                 resetTooltip: 'Reset to default'
             },
-            focusedFolderModeSection: {
-                name: 'Focused folder mode sections'
-            },
-            focusedModeShowTags: {
-                name: 'Show tags in focused mode',
-                desc: 'Display the tags section while focused-folder mode is active.'
-            },
-            focusedModeShowProperties: {
-                name: 'Show properties in focused mode',
-                desc: 'Display the properties section while focused-folder mode is active.'
-            },
-            focusedModeShowShortcuts: {
-                name: 'Show shortcuts in focused mode',
-                desc: 'Display the shortcuts section while focused-folder mode is active.'
-            },
-            focusedModeShowRecentNotes: {
-                name: 'Show recent notes in focused mode',
-                desc: 'Display the recent notes section while focused-folder mode is active.'
-            },
             autoSelectFirstNote: {
                 name: 'Auto-select first note',
                 desc: 'Automatically open the first note when switching folders, tags, or properties.'

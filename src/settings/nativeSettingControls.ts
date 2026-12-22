@@ -160,10 +160,6 @@ const BOOLEAN_SETTING_KEYS = [
     'excludeVaultRootFromCollapse',
     'collapseOtherBranchesOnExpand',
     'autoSelectFirstFileOnFocusChange',
-    'focusedModeShowTags',
-    'focusedModeShowProperties',
-    'focusedModeShowShortcuts',
-    'focusedModeShowRecentNotes',
     'autoExpandNavItems',
     'springLoadedFolders',
     'showFolderTemplateIcons'

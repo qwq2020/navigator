@@ -713,11 +713,6 @@ export interface NotebookNavigatorSettings {
     excludeVaultRootFromCollapse: boolean;
     collapseOtherBranchesOnExpand: boolean;
     autoSelectFirstFileOnFocusChange: boolean;
-    /** Section visibility overrides used only while focused-folder mode is active */
-    focusedModeShowTags: boolean;
-    focusedModeShowProperties: boolean;
-    focusedModeShowShortcuts: boolean;
-    focusedModeShowRecentNotes: boolean;
     autoExpandNavItems: boolean;
     springLoadedFolders: boolean;
     springLoadedFoldersInitialDelay: number;

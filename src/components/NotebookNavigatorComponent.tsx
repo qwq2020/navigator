@@ -1457,13 +1457,7 @@ export const NotebookNavigatorComponent = React.memo(
             selectionScope: navigationSelectionScope,
             tagTreeService,
             propertyTreeService,
-            focusedRootFolder,
-            focusedSectionVisibility: focusedFolderMode
-                ? {
-                      showTags: settings.focusedModeShowTags,
-                      showProperties: settings.focusedModeShowProperties
-                  }
-                : undefined
+            focusedRootFolder
         });
         const fileItemPillDecorationModel = useFileItemPillDecorationState();
         const fileItemPillOrderModel = useMemo<FileItemPillOrderModel>(

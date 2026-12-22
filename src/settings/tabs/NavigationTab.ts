@@ -80,24 +80,6 @@ export function createNavigationPaneSettingDefinitions(context: SettingsTabConte
                 desc: strings.settings.items.collapseOtherBranchesOnExpand.desc
             })
         ]),
-        createGroupDefinition(strings.settings.items.focusedFolderModeSection.name, [
-            createToggleDefinition('focusedModeShowTags', {
-                name: strings.settings.items.focusedModeShowTags.name,
-                desc: strings.settings.items.focusedModeShowTags.desc
-            }),
-            createToggleDefinition('focusedModeShowProperties', {
-                name: strings.settings.items.focusedModeShowProperties.name,
-                desc: strings.settings.items.focusedModeShowProperties.desc
-            }),
-            createToggleDefinition('focusedModeShowShortcuts', {
-                name: strings.settings.items.focusedModeShowShortcuts.name,
-                desc: strings.settings.items.focusedModeShowShortcuts.desc
-            }),
-            createToggleDefinition('focusedModeShowRecentNotes', {
-                name: strings.settings.items.focusedModeShowRecentNotes.name,
-                desc: strings.settings.items.focusedModeShowRecentNotes.desc
-            })
-        ]),
         createGroupDefinition(strings.settings.pages.navigationPane.groups.collapseItems, [
             createDropdownDefinition('collapseBehavior', {
                 name: strings.settings.items.collapseItems.name,

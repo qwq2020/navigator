@@ -822,6 +822,30 @@ describe('PluginSettingsController.applySettingsRecord', () => {
         expect(Object.prototype.hasOwnProperty.call(controller.settings, 'separateNoteCounts')).toBe(false);
     });
 
+    it('removes the retired focused-mode section override keys from stored settings', () => {
+        const { controller } = createController();
+
+        const needsCleanup = controller.applySettingsRecord(
+            {
+                focusedModeShowTags: false,
+                focusedModeShowProperties: false,
+                focusedModeShowShortcuts: false,
+                focusedModeShowRecentNotes: false
+            },
+            { isFirstLaunch: false }
+        );
+
+        expect(needsCleanup).toBe(true);
+        for (const key of [
+            'focusedModeShowTags',
+            'focusedModeShowProperties',
+            'focusedModeShowShortcuts',
+            'focusedModeShowRecentNotes'
+        ]) {
+            expect(Object.prototype.hasOwnProperty.call(controller.settings, key)).toBe(false);
+        }
+    });
+
     it('applies an empty record as defaults for reset', () => {
         const { controller, saveData } = createController();
         const settings = structuredClone(DEFAULT_SETTINGS);

@@ -401,6 +401,15 @@ export class PluginSettingsController {
         const hadSeparateNoteCountsInStoredData = Boolean(
             storedData && Object.prototype.hasOwnProperty.call(storedData, 'separateNoteCounts')
         );
+        const hadFocusedModeSectionOverridesInStoredData = Boolean(
+            storedData &&
+            [
+                'focusedModeShowTags',
+                'focusedModeShowProperties',
+                'focusedModeShowShortcuts',
+                'focusedModeShowRecentNotes'
+            ].some(key => Object.prototype.hasOwnProperty.call(storedData, key))
+        );
         const hadLegacyUnfinishedTaskIconInStoredData = Boolean(
             storedData && Object.prototype.hasOwnProperty.call(storedData, 'showFileIconUnfinishedTask')
         );
@@ -489,6 +498,10 @@ export class PluginSettingsController {
         delete settingsRecord['checkForUpdatesOnStart'];
         delete settingsRecord['optimizeNoteHeight'];
         delete settingsRecord['separateNoteCounts'];
+        delete settingsRecord['focusedModeShowTags'];
+        delete settingsRecord['focusedModeShowProperties'];
+        delete settingsRecord['focusedModeShowShortcuts'];
+        delete settingsRecord['focusedModeShowRecentNotes'];
 
         if (!isFolderNoteOpenLocation(storedData?.['folderNoteOpenLocation'])) {
             this.currentSettings.folderNoteOpenLocation =
@@ -704,6 +717,7 @@ export class PluginSettingsController {
             hadShowPinnedIconInStoredData ||
             hadShowPinnedGroupHeaderInStoredData ||
             hadSeparateNoteCountsInStoredData ||
+            hadFocusedModeSectionOverridesInStoredData ||
             hadLegacyUnfinishedTaskIconInStoredData ||
             hadPinnedSectionIconInStoredData ||
             hadInvalidPropertySortKeyInStoredData ||

@@ -77,8 +77,6 @@ export interface UseNavigationPaneTreeSectionsParams {
     propertyTreeService: IPropertyTreeProvider | null;
     /** When set, only this folder and its descendants are shown in the folder tree */
     focusedRootFolder?: TFolder | null;
-    /** Section visibility overrides for focused-folder mode; shared ordering data keeps using global settings */
-    focusedSectionVisibility?: { showTags: boolean; showProperties: boolean };
 }
 
 export interface NavigationPaneTreeSectionsResult {
@@ -224,12 +222,8 @@ export function useNavigationPaneTreeSections({
     selectionScope,
     tagTreeService,
     propertyTreeService,
-    focusedRootFolder,
-    focusedSectionVisibility
+    focusedRootFolder
 }: UseNavigationPaneTreeSectionsParams): NavigationPaneTreeSectionsResult {
-    const displayShowTags = focusedSectionVisibility?.showTags ?? settings.showTags;
-    const displayShowProperties = focusedSectionVisibility?.showProperties ?? settings.showProperties;
-
     const folderItems = useMemo(() => {
         // Focused-folder mode scopes the navigation tree to a single top-level folder (or the vault root
         // when the active file sits at the root itself). The scoped folder becomes level 0 and is always
@@ -952,11 +946,9 @@ export function useNavigationPaneTreeSections({
         settings.showNoteCount
     ]);
 
-    // Focused-mode section switches hide navigation rows only. Shared ordering data and folder colors
-    // stay derived from the global settings so the list pane keeps a stable palette.
-    const visibleTagItems = displayShowTags ? tagItems : [];
-    const visiblePropertyItems = displayShowProperties ? propertyItems : [];
-    const visiblePropertiesSectionActive = displayShowProperties && propertiesSectionActive;
+    const visibleTagItems = settings.showTags ? tagItems : [];
+    const visiblePropertyItems = settings.showProperties ? propertyItems : [];
+    const visiblePropertiesSectionActive = settings.showProperties && propertiesSectionActive;
 
     return {
         folderItems,
@@ -965,7 +957,7 @@ export function useNavigationPaneTreeSections({
         unscopedRootTagKeys,
         rootOrderingTagTree,
         resolvedRootTagKeys,
-        tagsVirtualFolderHasChildren: displayShowTags && tagsVirtualFolderHasChildren,
+        tagsVirtualFolderHasChildren: settings.showTags && tagsVirtualFolderHasChildren,
         renderPropertyTree,
         rootOrderingPropertyTree,
         propertyItems: visiblePropertyItems,
