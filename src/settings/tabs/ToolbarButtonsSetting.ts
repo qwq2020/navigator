@@ -37,6 +37,7 @@ function getNavigationToolbarButtons(): ToolbarButtonConfig<NavigationToolbarBut
         { id: 'toggleDualPane', iconType: 'ux', iconId: 'nav-show-dual-pane', label: strings.paneHeader.showDualPane },
         { id: 'expandCollapse', iconType: 'ux', iconId: 'nav-expand-all', label: strings.paneHeader.expandAllFolders },
         { id: 'hiddenItems', iconType: 'ux', iconId: 'nav-hidden-items', label: strings.paneHeader.showExcludedItems },
+        { id: 'showRootFolder', iconType: 'ux', iconId: 'nav-folder-root', label: strings.paneHeader.showRootFolder },
         { id: 'rootReorder', iconType: 'ux', iconId: 'nav-root-reorder', label: strings.paneHeader.reorderRootFolders },
         {
             id: 'focusedFolder',

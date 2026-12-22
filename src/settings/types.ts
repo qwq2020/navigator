@@ -576,6 +576,7 @@ export type NavigationToolbarButtonId =
     | 'expandCollapse'
     | 'hiddenItems'
     | 'rootReorder'
+    | 'showRootFolder'
     | 'newFolder'
     | 'focusedFolder';
 

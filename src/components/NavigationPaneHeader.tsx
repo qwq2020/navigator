@@ -19,7 +19,7 @@
 import React from 'react';
 import { useSelectionState } from '../context/SelectionContext';
 import { useServices } from '../context/ServicesContext';
-import { useSettingsState } from '../context/SettingsContext';
+import { useSettingsState, useSettingsUpdate } from '../context/SettingsContext';
 import { useUXPreferenceActions, useUXPreferences } from '../context/UXPreferencesContext';
 import { useUIState } from '../context/UIStateContext';
 import { useVaultProfileMenu } from '../hooks/useVaultProfileMenu';
@@ -47,6 +47,7 @@ export const NavigationPaneHeader = React.memo(function NavigationPaneHeader({
 }: NavigationPaneHeaderProps) {
     const { plugin } = useServices();
     const settings = useSettingsState();
+    const updateSettings = useSettingsUpdate();
     const uxPreferences = useUXPreferences();
     const { toggleFocusedFolderMode } = useUXPreferenceActions();
     const showHiddenItems = uxPreferences.showHiddenItems;
@@ -73,6 +74,7 @@ export const NavigationPaneHeader = React.memo(function NavigationPaneHeader({
     const showToggleDualPaneButton = navigationVisibility.toggleDualPane && !dualPaneAutoFallbackActive;
     const showExpandCollapseButton = navigationVisibility.expandCollapse;
     const showHiddenItemsButton = navigationVisibility.hiddenItems;
+    const showRootFolderButton = navigationVisibility.showRootFolder;
     const showRootReorderButton = navigationVisibility.rootReorder;
     const showFocusedFolderButton = navigationVisibility.focusedFolder;
     const showNewFolderButton = navigationVisibility.newFolder;
@@ -133,6 +135,7 @@ export const NavigationPaneHeader = React.memo(function NavigationPaneHeader({
         showToggleDualPaneButton ||
         showExpandCollapseButton ||
         showHiddenItemsButton ||
+        showRootFolderButton ||
         showRootReorderButton ||
         showFocusedFolderButton ||
         showNewFolderButton;
@@ -205,6 +208,30 @@ export const NavigationPaneHeader = React.memo(function NavigationPaneHeader({
                             tabIndex={-1}
                         >
                             <ServiceIcon iconId={resolveUXIcon(settings.interfaceIcons, 'nav-hidden-items')} />
+                        </button>
+                    ) : null}
+                    {showRootFolderButton ? (
+                        <button
+                            className={`nn-icon-button ${settings.showRootFolder ? 'nn-icon-button-active' : ''}`}
+                            aria-label={
+                                settings.showRootFolder ? strings.paneHeader.hideRootFolder : strings.paneHeader.showRootFolder
+                            }
+                            onClick={() => {
+                                runAsyncAction(async () => {
+                                    await updateSettings(current => {
+                                        current.showRootFolder = !current.showRootFolder;
+                                    });
+                                    if (onTreeUpdateComplete) {
+                                        window.requestAnimationFrame(() => {
+                                            onTreeUpdateComplete();
+                                        });
+                                    }
+                                });
+                            }}
+                            tabIndex={-1}
+                            type="button"
+                        >
+                            <ServiceIcon iconId={resolveUXIcon(settings.interfaceIcons, 'nav-folder-root')} />
                         </button>
                     ) : null}
                     {showRootReorderButton ? (

@@ -122,6 +122,7 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
             expandCollapse: true,
             hiddenItems: true,
             rootReorder: true,
+            showRootFolder: true,
             newFolder: true,
             focusedFolder: true
         },

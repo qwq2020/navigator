@@ -144,6 +144,8 @@ export const STRINGS_EN = {
         showFolders: 'Show navigation', // Tooltip for button to show the navigation pane (English: Show navigation)
         reorderRootFolders: 'Reorder navigation',
         finishRootFolderReorder: 'Done reordering',
+        showRootFolder: 'Show root folder', // Tooltip for button that shows the vault root folder in the tree
+        hideRootFolder: 'Hide root folder', // Tooltip for button that hides the vault root folder from the tree
         enableFocusedFolderMode: 'Show only the active file\'s top-level folder', // Tooltip for button that enables focused-folder mode
         disableFocusedFolderMode: 'Show the whole vault folder tree', // Tooltip for button that disables focused-folder mode
         showExcludedItems: 'Show hidden folders, tags, and notes', // Tooltip for button to show hidden items (English: Show hidden items)

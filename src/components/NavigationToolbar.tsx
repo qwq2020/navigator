@@ -17,7 +17,7 @@
  */
 
 import { useSelectionState } from '../context/SelectionContext';
-import { useSettingsState } from '../context/SettingsContext';
+import { useSettingsState, useSettingsUpdate } from '../context/SettingsContext';
 import { useUXPreferenceActions, useUXPreferences } from '../context/UXPreferencesContext';
 import { strings } from '../i18n';
 import { ServiceIcon } from './ServiceIcon';
@@ -41,6 +41,7 @@ export function NavigationToolbar({
     useFloatingLayout = false
 }: NavigationToolbarProps) {
     const settings = useSettingsState();
+    const updateSettings = useSettingsUpdate();
     const uxPreferences = useUXPreferences();
     const { toggleFocusedFolderMode } = useUXPreferenceActions();
     const showHiddenItems = uxPreferences.showHiddenItems;
@@ -51,6 +52,7 @@ export function NavigationToolbar({
     const { shouldCollapseItems, handleExpandCollapseAll, handleNewFolder, handleToggleShowExcludedFolders } = useNavigationActions();
     const showExpandCollapseButton = navigationVisibility.expandCollapse;
     const showHiddenItemsButton = navigationVisibility.hiddenItems;
+    const showRootFolderButton = navigationVisibility.showRootFolder;
     const showRootReorderButton = navigationVisibility.rootReorder;
     const showFocusedFolderButton = navigationVisibility.focusedFolder;
     const showNewFolderButton = navigationVisibility.newFolder;
@@ -59,6 +61,7 @@ export function NavigationToolbar({
     const leftButtonCount = [
         showExpandCollapseButton,
         showHiddenItemsButton,
+        showRootFolderButton,
         showRootReorderButton,
         showFocusedFolderButton
     ].filter(Boolean).length;
@@ -108,6 +111,30 @@ export function NavigationToolbar({
                 tabIndex={-1}
             >
                 <ServiceIcon iconId={resolveUXIcon(settings.interfaceIcons, 'nav-hidden-items')} />
+            </button>
+        ) : null,
+        showRootFolderButton ? (
+            <button
+                key="show-root-folder"
+                className={`${leftButtonBaseClassName}${settings.showRootFolder ? ' nn-mobile-toolbar-button-active' : ''}`}
+                aria-label={
+                    settings.showRootFolder ? strings.paneHeader.hideRootFolder : strings.paneHeader.showRootFolder
+                }
+                onClick={() => {
+                    runAsyncAction(async () => {
+                        await updateSettings(current => {
+                            current.showRootFolder = !current.showRootFolder;
+                        });
+                        if (onTreeUpdateComplete) {
+                            window.requestAnimationFrame(() => {
+                                onTreeUpdateComplete();
+                            });
+                        }
+                    });
+                }}
+                tabIndex={-1}
+            >
+                <ServiceIcon iconId={resolveUXIcon(settings.interfaceIcons, 'nav-folder-root')} />
             </button>
         ) : null,
         showRootReorderButton ? (

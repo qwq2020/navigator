@@ -143,6 +143,8 @@ export const STRINGS_ZH_CN = {
         showFolders: '显示导航', // Tooltip for button to show the navigation pane (English: Show navigation)
         reorderRootFolders: '重新排列导航',
         finishRootFolderReorder: '完成',
+        showRootFolder: '显示根文件夹', // Tooltip for button that shows the vault root folder in the tree
+        hideRootFolder: '隐藏根文件夹', // Tooltip for button that hides the vault root folder from the tree
         enableFocusedFolderMode: '仅显示当前一级目录', // 切换按钮提示：启用部分目录显示模式
         disableFocusedFolderMode: '显示全部目录', // 切换按钮提示：关闭部分目录显示模式
         showExcludedItems: '显示隐藏的文件夹、标签和笔记', // Tooltip for button to show hidden items (English: Show hidden items)
